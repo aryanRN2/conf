@@ -172,12 +172,12 @@ export function ThemesExplorer() {
 
   const submitLink = (i: number) => (
     <a
-      href={CONFERENCE_META.registrationUrl}
+      href={CONFERENCE_META.abstractUrl}
       target="_blank"
       rel="noopener noreferrer"
       className="group/link liquid-glass-azure inline-flex h-12 items-center justify-between gap-4 rounded-full px-6 text-[0.9375rem] font-medium text-ink transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
     >
-      <span>Submit to Track {TRACKS[i].roman}</span>
+      <span>Submit abstract to Track {TRACKS[i].roman}</span>
       <ArrowRight
         className="h-4 w-4 transition-transform group-hover/link:translate-x-1"
         strokeWidth={1.75}

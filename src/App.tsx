@@ -1,14 +1,40 @@
-import { AboutSection } from './components/AboutSection';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CallForPapersSection } from './components/CallForPapersSection';
 import { CommitteesSection } from './components/CommitteesSection';
 import { Footer } from './components/Footer';
-import { Hero } from './components/Hero';
+import { ImportantDates } from './components/ImportantDates';
 import { Navbar } from './components/Navbar';
+import { PageTurner } from './components/PageTurner';
 import { RegistrationSection } from './components/RegistrationSection';
+import { Story } from './components/Story';
 import { ThemesExplorer } from './components/ThemesExplorer';
 import { VenueSection } from './components/VenueSection';
+import { PAGES, usePage } from './pages';
+
+const SITE_TITLE = document.title;
 
 export default function App() {
+  const page = usePage();
+  const mainRef = useRef<HTMLElement>(null);
+  const firstPage = useRef(true);
+  const [screen, setScreen] = useState(0);
+
+  // A new page starts at its top.
+  useLayoutEffect(() => {
+    const about =
+      window.location.hash === '#about' && document.getElementById('about');
+    if (about) about.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [page]);
+
+  useEffect(() => {
+    const label = PAGES.find((p) => p.id === page)?.label;
+    document.title =
+      page === 'home' ? SITE_TITLE : `${label} | GeoIntelligence 2027`;
+    if (firstPage.current) firstPage.current = false;
+    else mainRef.current?.focus({ preventScroll: true });
+  }, [page]);
+
   return (
     <div className="min-h-screen bg-studio text-ink">
       <a
@@ -18,19 +44,30 @@ export default function App() {
         Skip to main content
       </a>
 
-      <Navbar />
+      <Navbar page={page} homeScreen={screen} />
 
-      <main id="main-content">
-        <Hero />
-        <AboutSection />
-        <ThemesExplorer />
-        <CallForPapersSection />
-        <RegistrationSection />
-        <CommitteesSection />
-        <VenueSection />
+      <main
+        id="main-content"
+        ref={mainRef}
+        tabIndex={-1}
+        key={page}
+        className={page === 'home' ? 'outline-none' : 'page outline-none'}
+      >
+        {page === 'home' && <Story onScreen={setScreen} />}
+        {page === 'themes' && <ThemesExplorer />}
+        {page === 'call-for-papers' && (
+          <>
+            <CallForPapersSection />
+            <ImportantDates />
+          </>
+        )}
+        {page === 'registration' && <RegistrationSection />}
+        {page === 'committees' && <CommitteesSection />}
+        {page === 'venue' && <VenueSection />}
+        {page !== 'home' && <PageTurner page={page} />}
       </main>
 
-      <Footer />
+      {page !== 'home' && <Footer />}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 export interface ImportantDate {
   /** Last day (IST) as YYYY-MM-DD, for the days-left note. */
   deadline?: string;
+  /** True when the deadline is for sending an abstract. */
+  isAbstract?: boolean;
   date: string;
   label: string;
   note?: string;
@@ -59,6 +61,9 @@ export const CONFERENCE_META = {
   location: 'Varanasi, U.P., Bharat',
   coordinates: '25.2677° N, 82.9913° E',
   registrationUrl: 'https://surl.li/swygrk',
+  // Google Form for abstracts. It asks for a Google sign-in.
+  abstractUrl:
+    'https://docs.google.com/forms/d/e/1FAIpQLScAtidPinQ57ZfcpyFk0xQ8sXGTyol_rZBTEQLLve59DF2Cew/viewform',
   mapUrl: 'https://maps.app.goo.gl/kMrbzm4uZHzbWBzf9',
   email: 'geointel2027@gmail.com',
   // Official UPI payment QR from the conference brochure, stored in public/.
@@ -80,6 +85,7 @@ export const IMPORTANT_DATES: readonly ImportantDate[] = [
   {
     date: '31 Dec 2026',
     deadline: '2026-12-31',
+    isAbstract: true,
     label: 'Extended Abstract Deadline',
     note: 'Extended from 21 Dec',
     highlight: true,

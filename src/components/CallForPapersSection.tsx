@@ -18,7 +18,7 @@ export function CallForPapersSection() {
             </p>
 
             <a
-              href={CONFERENCE_META.registrationUrl}
+              href={CONFERENCE_META.abstractUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="liquid-glass-azure group mt-7 inline-flex h-[54px] w-full items-center justify-between gap-6 rounded-full px-6 text-[0.9375rem] font-medium text-ink transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:mt-8 sm:h-14 sm:w-auto sm:min-w-[232px]"
@@ -29,6 +29,9 @@ export function CallForPapersSection() {
                 strokeWidth={1.75}
               />
             </a>
+            <p className="mt-3 text-[0.9375rem] leading-[1.5] text-ink-secondary">
+              Opens a Google Form. You need to sign in to a Google account.
+            </p>
           </div>
 
           <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:col-span-7">

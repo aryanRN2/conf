@@ -2,58 +2,28 @@ import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import bhuLogo from '../assets/bhu-logo.webp';
 import { CONFERENCE_META, NAV_ITEMS } from '../data/conference';
+import type { PageId } from '../pages';
 import { MobileTabBar } from './MobileTabBar';
 
-export function Navbar() {
+export function Navbar({
+  page,
+  homeScreen,
+}: {
+  page: PageId;
+  homeScreen: number;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeId, setActiveId] = useState<string>('');
   const [scrolled, setScrolled] = useState(false);
+  // On the home page, everything after the first screen is About.
+  const activeId = page !== 'home' ? page : homeScreen > 0 ? 'about' : '';
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      if (y < 240) {
-        setActiveId('');
-      }
+      setScrolled(window.scrollY > 24);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // The page is drawn after the browser looks for the #section in a shared link.
-  useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (id)
-      document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
-  }, []);
-
-  useEffect(() => {
-    const sections = NAV_ITEMS.map((item) =>
-      document.getElementById(item.id),
-    ).filter((el): el is HTMLElement => el !== null);
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (window.scrollY < 240) {
-          setActiveId('');
-          return;
-        }
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      // One thin line across the viewport, so tall sections register too.
-      { rootMargin: '-30% 0px -69% 0px' },
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
   }, []);
 
   // Lock body scroll and close on Escape when mobile menu is open
@@ -87,7 +57,9 @@ export function Navbar() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 mx-auto max-w-[1440px] px-2 pt-[calc(env(safe-area-inset-top)+8px)] sm:px-4 lg:px-7">
         <div
           className={`pointer-events-auto flex h-[60px] items-center justify-between gap-3 rounded-full pr-2 pl-3 sm:h-16 sm:px-4 lg:px-5 ${
-            scrolled || menuOpen ? 'liquid-glass liquid-glass-bar' : ''
+            scrolled || menuOpen || activeId
+              ? 'liquid-glass liquid-glass-bar'
+              : ''
           }`}
         >
           <a
@@ -210,11 +182,19 @@ export function Navbar() {
             >
               Register
             </a>
+            <a
+              href={CONFERENCE_META.abstractUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="liquid-glass-pill mt-2.5 flex h-12 w-full items-center justify-center rounded-full px-5 text-[1rem] font-medium text-ink"
+            >
+              Submit abstract
+            </a>
           </nav>
         </div>
       )}
 
-      <MobileTabBar activeId={activeId} />
+      <MobileTabBar page={page} />
     </>
   );
 }

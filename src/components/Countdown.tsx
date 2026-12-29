@@ -59,12 +59,8 @@ export function Countdown() {
       <div aria-hidden="true" className="mt-1.5 flex justify-between gap-3 sm:mt-2 sm:justify-start sm:gap-9">
         {units.map((unit) => (
           <div key={unit.label} className="min-w-[3.25rem]">
-            <span className="block overflow-hidden font-serif text-[2.35rem] leading-[1.05] font-light tracking-[-0.03em] tabular-nums text-ink sm:text-[2.6rem]">
-              {unit.value.split('').map((digit, i) => (
-                <span key={`${i}-${digit}`} className="countdown-digit">
-                  {digit}
-                </span>
-              ))}
+            <span className="block font-serif text-[2.35rem] leading-[1.05] font-light tracking-[-0.03em] tabular-nums text-ink sm:text-[2.6rem]">
+              {unit.value}
             </span>
             <span className="mt-1 block text-[0.8125rem] text-ink-secondary">
               {unit.label}

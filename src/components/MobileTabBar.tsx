@@ -1,7 +1,15 @@
-import { FileText, IndianRupee, Layers, MapPin, Users } from 'lucide-react';
+import {
+  FileText,
+  House,
+  IndianRupee,
+  Layers,
+  MapPin,
+  Users,
+} from 'lucide-react';
+import type { PageId } from '../pages';
 
-/** The sections people look for most. The menu lists every section. */
 const TABS = [
+  { id: 'home', label: 'Home', icon: House },
   { id: 'themes', label: 'Themes', icon: Layers },
   { id: 'call-for-papers', label: 'Papers', icon: FileText },
   { id: 'registration', label: 'Fees', icon: IndianRupee },
@@ -9,21 +17,21 @@ const TABS = [
   { id: 'venue', label: 'Venue', icon: MapPin },
 ] as const;
 
-/** Always-visible section tabs at the bottom of phones and tablets. */
-export function MobileTabBar({ activeId }: { activeId: string }) {
+/** Always-visible page tabs at the bottom of phones and tablets. */
+export function MobileTabBar({ page }: { page: PageId }) {
   return (
     <nav
-      aria-label="Sections"
+      aria-label="Pages"
       className="mobile-tab-bar no-print fixed inset-x-0 bottom-0 z-30 border-t border-rule-strong bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
     >
-      <ul className="mx-auto grid max-w-[560px] grid-cols-5">
+      <ul className="mx-auto grid max-w-[640px] grid-cols-6">
         {TABS.map(({ id, label, icon: Icon }) => {
-          const isActive = activeId === id;
+          const isActive = page === id;
           return (
             <li key={id}>
               <a
-                href={`#${id}`}
-                aria-current={isActive ? 'location' : undefined}
+                href={id === 'home' ? '#top' : `#${id}`}
+                aria-current={isActive ? 'page' : undefined}
                 className={`flex h-[60px] flex-col items-center justify-center gap-1 text-[0.75rem] leading-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-azure ${
                   isActive
                     ? 'font-semibold text-[#00508f]'
