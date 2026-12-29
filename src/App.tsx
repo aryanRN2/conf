@@ -5,7 +5,7 @@ import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
 import { RegistrationSection } from './components/RegistrationSection';
-import { ThemesSection } from './components/ThemesSection';
+import { ThemesExplorer } from './components/ThemesExplorer';
 import { VenueSection } from './components/VenueSection';
 
 export default function App() {
@@ -23,7 +23,7 @@ export default function App() {
       <main id="main-content">
         <Hero />
         <AboutSection />
-        <ThemesSection />
+        <ThemesExplorer />
         <CallForPapersSection />
         <RegistrationSection />
         <CommitteesSection />

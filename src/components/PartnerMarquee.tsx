@@ -7,30 +7,30 @@ function LogoItems() {
   return (
     <>
       {/* IUCN CEM */}
-      <div className="flex shrink-0 items-center gap-2.5 pr-14 sm:pr-18">
+      <div className="flex shrink-0 items-center gap-2 pr-10 sm:gap-2.5 sm:pr-14 lg:pr-18">
         <img
           src={iucnLogo}
           alt="IUCN"
           width={150}
           height={143}
-          className="h-8 w-auto object-contain sm:h-9"
+          className="h-7 w-auto object-contain sm:h-9"
         />
-        <span className="font-sans text-[1rem] font-semibold tracking-[0.04em] text-[#A8621E]">
+        <span className="font-sans text-[0.9375rem] font-semibold tracking-[0.04em] text-[#A8621E] sm:text-[1rem]">
           CEM
         </span>
       </div>
 
       {/* Banaras Hindu University */}
-      <div className="flex shrink-0 items-center gap-2.5 pr-14 sm:pr-18">
+      <div className="flex shrink-0 items-center gap-2 pr-10 sm:gap-2.5 sm:pr-14 lg:pr-18">
         <img
           src={bhuLogo}
           alt="Banaras Hindu University"
           width={126}
           height={192}
-          className="h-9 w-auto object-contain sm:h-10"
+          className="h-8 w-auto object-contain sm:h-10"
         />
         <div className="leading-tight">
-          <span className="block whitespace-nowrap text-[0.875rem] font-semibold tracking-[-0.01em] text-ink">
+          <span className="block whitespace-nowrap text-[0.8125rem] font-semibold tracking-[-0.01em] text-ink sm:text-[0.875rem]">
             Banaras Hindu University
           </span>
           <span className="block whitespace-nowrap text-[0.75rem] text-ink-secondary">
@@ -40,16 +40,16 @@ function LogoItems() {
       </div>
 
       {/* Institute of Science, BHU */}
-      <div className="flex shrink-0 items-center gap-2.5 pr-14 sm:pr-18">
+      <div className="flex shrink-0 items-center gap-2 pr-10 sm:gap-2.5 sm:pr-14 lg:pr-18">
         <img
           src={iosBhuLogo}
           alt="Institute of Science, BHU"
           width={70}
           height={91}
-          className="h-9 w-auto object-contain sm:h-10"
+          className="h-8 w-auto object-contain sm:h-10"
         />
         <div className="leading-tight">
-          <span className="block whitespace-nowrap text-[0.875rem] font-semibold tracking-[-0.01em] text-ink">
+          <span className="block whitespace-nowrap text-[0.8125rem] font-semibold tracking-[-0.01em] text-ink sm:text-[0.875rem]">
             Institute of Science
           </span>
           <span className="block whitespace-nowrap text-[0.75rem] text-ink-secondary">
@@ -59,16 +59,16 @@ function LogoItems() {
       </div>
 
       {/* Indian Society of Remote Sensing */}
-      <div className="flex shrink-0 items-center gap-2.5 pr-14 sm:pr-18">
+      <div className="flex shrink-0 items-center gap-2 pr-10 sm:gap-2.5 sm:pr-14 lg:pr-18">
         <img
           src={isrsLogo}
           alt="Indian Society of Remote Sensing"
           width={156}
           height={179}
-          className="h-9 w-auto object-contain sm:h-10"
+          className="h-8 w-auto object-contain sm:h-10"
         />
         <div className="leading-tight">
-          <span className="block whitespace-nowrap text-[0.875rem] font-semibold tracking-[-0.01em] text-ink">
+          <span className="block whitespace-nowrap text-[0.8125rem] font-semibold tracking-[-0.01em] text-ink sm:text-[0.875rem]">
             ISRS
           </span>
           <span className="block whitespace-nowrap text-[0.75rem] text-ink-secondary">
@@ -78,17 +78,17 @@ function LogoItems() {
       </div>
 
       {/* Viksit Bharat @2047 */}
-      <div className="flex shrink-0 items-center gap-2.5 pr-14 sm:pr-18">
+      <div className="flex shrink-0 items-center gap-2 pr-10 sm:gap-2.5 sm:pr-14 lg:pr-18">
         <div
           aria-hidden="true"
-          className="flex h-8 w-1.5 flex-col overflow-hidden"
+          className="flex h-7 w-1.5 flex-col overflow-hidden sm:h-8"
         >
           <span className="h-1/3 w-full bg-[#E07A22]" />
           <span className="h-1/3 w-full bg-white" />
           <span className="h-1/3 w-full bg-[#1C7C46]" />
         </div>
         <div className="leading-tight">
-          <span className="block whitespace-nowrap font-serif text-[1.0625rem] font-medium tracking-[-0.01em] text-ink">
+          <span className="block whitespace-nowrap font-serif text-[1rem] font-medium tracking-[-0.01em] text-ink sm:text-[1.0625rem]">
             Viksit Bharat <span className="text-[#C86B1D]">@2047</span>
           </span>
           <span className="block whitespace-nowrap text-[0.75rem] text-ink-secondary">

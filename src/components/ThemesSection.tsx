@@ -1,145 +1,157 @@
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { TRACKS } from '../data/conference';
+import { CONFERENCE_META, TRACKS } from '../data/conference';
 
 export function ThemesSection() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeTrack = TRACKS[activeIndex] ?? TRACKS[0];
+  const [openIndices, setOpenIndices] = useState<number[]>([0]);
+
+  const allOpen = openIndices.length === TRACKS.length;
+
+  const toggleTrack = (idx: number) => {
+    setOpenIndices((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx],
+    );
+  };
+
+  const toggleAll = () => {
+    setOpenIndices(allOpen ? [0] : TRACKS.map((_, i) => i));
+  };
 
   return (
     <section
       id="themes"
-      className="border-b border-rule bg-stone-soft py-20 sm:py-24"
+      className="ambient-field-cool border-b border-white/60 py-14 sm:py-20 lg:py-24"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="max-w-[64ch]">
-          <h2 className="text-[clamp(1.9rem,3vw,2.6rem)] leading-[1.1] font-light tracking-[-0.03em] text-ink">
-            Themes and Sub-themes
-          </h2>
-          <p className="mt-3 text-[1rem] leading-[1.65] text-ink-secondary">
-            Five tracks spanning Earth observation, climate resilience,
-            biodiversity, sustainable development, and geospatial governance.
-          </p>
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
+          <div className="max-w-[64ch]">
+            <h2 className="text-[clamp(1.75rem,4.5vw,2.6rem)] leading-[1.1] font-light tracking-[-0.03em] text-ink">
+              Themes and Sub-themes
+            </h2>
+            <p className="mt-2.5 text-[0.96875rem] leading-[1.6] text-ink-secondary sm:mt-3 sm:text-[1rem]">
+              Select any track below to view its full list of topics.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleAll}
+            className="no-print liquid-glass-pill min-h-[42px] self-start cursor-pointer rounded-full px-5 py-2 text-[0.875rem] font-medium text-ink transition-all duration-200 hover:text-azure focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure sm:min-h-0 sm:self-auto"
+          >
+            {allOpen ? 'Collapse all' : 'Expand all tracks'}
+          </button>
         </div>
 
-        {/* Desktop Tab Split View */}
-        <div className="mt-12 hidden border-t border-rule lg:grid lg:grid-cols-12">
-          <div
-            role="tablist"
-            aria-label="Conference tracks"
-            aria-orientation="vertical"
-            className="border-r border-rule lg:col-span-5"
-          >
-            {TRACKS.map((track, idx) => {
-              const isSelected = idx === activeIndex;
-              return (
+        <div className="mt-8 space-y-3 sm:mt-10 sm:space-y-3.5">
+          {TRACKS.map((track, idx) => {
+            const isOpen = openIndices.includes(idx);
+            const panelId = `track-panel-${track.roman}`;
+            const triggerId = `track-trigger-${track.roman}`;
+
+            return (
+              <div
+                key={track.roman}
+                className={`rounded-2xl transition-all duration-300 ${
+                  isOpen
+                    ? 'liquid-glass'
+                    : 'liquid-glass-subtle hover:bg-white/60'
+                }`}
+              >
                 <button
-                  key={track.roman}
                   type="button"
-                  role="tab"
-                  id={`track-tab-${track.roman}`}
-                  aria-selected={isSelected}
-                  aria-controls={`track-panel-${track.roman}`}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`group relative flex w-full cursor-pointer items-center justify-between gap-4 border-b border-rule px-6 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-azure ${
-                    isSelected
-                      ? 'bg-surface'
-                      : 'bg-transparent hover:bg-paper'
-                  }`}
+                  id={triggerId}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => toggleTrack(idx)}
+                  className="group flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-4 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-azure sm:gap-4 sm:px-7 sm:py-6"
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-0 bottom-0 left-0 w-[3px] transition-colors ${
-                      isSelected ? 'bg-azure' : 'bg-transparent'
-                    }`}
-                  />
-                  <div>
+                  <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6">
                     <span
-                      className={`block text-[0.8125rem] font-medium ${
-                        isSelected ? 'text-azure' : 'text-ink-muted'
+                      className={`shrink-0 text-[0.8125rem] font-medium transition-colors sm:text-[0.875rem] ${
+                        isOpen
+                          ? 'text-azure'
+                          : 'text-ink-muted group-hover:text-azure'
                       }`}
                     >
                       Track {track.roman}
                     </span>
-                    <span
-                      className={`mt-1 block font-serif text-[1.2rem] leading-[1.3] font-light ${
-                        isSelected
-                          ? 'text-ink'
-                          : 'text-ink-secondary group-hover:text-ink'
-                      }`}
-                    >
+                    <span className="break-words font-serif text-[clamp(1.125rem,3.6vw,1.5rem)] leading-[1.24] font-light tracking-[-0.015em] text-ink">
                       {track.title}
                     </span>
                   </div>
-                  <ChevronRight
-                    className={`h-4 w-4 shrink-0 ${
-                      isSelected
-                        ? 'text-azure'
-                        : 'text-rule-strong group-hover:text-ink-muted'
-                    }`}
-                    strokeWidth={1.75}
-                  />
-                </button>
-              );
-            })}
-          </div>
 
-          <div
-            role="tabpanel"
-            id={`track-panel-${activeTrack.roman}`}
-            aria-labelledby={`track-tab-${activeTrack.roman}`}
-            className="border-b border-rule bg-surface p-10 lg:col-span-7"
-          >
-            <p className="text-[0.875rem] font-medium text-azure">
-              Track {activeTrack.roman}
-            </p>
-            <h3 className="mt-2 text-[1.85rem] leading-[1.2] font-light tracking-[-0.02em] text-ink">
-              {activeTrack.title}
-            </h3>
-
-            <ul className="mt-8 space-y-4 border-t border-rule pt-6">
-              {activeTrack.subThemes.map((sub) => (
-                <li
-                  key={sub}
-                  className="flex items-start gap-3 text-[1rem] leading-[1.68] text-ink-secondary"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-azure"
-                  />
-                  <span>{sub}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Mobile Stacked List */}
-        <div className="mt-10 divide-y divide-rule border-y border-rule lg:hidden">
-          {TRACKS.map((track) => (
-            <article key={track.roman} className="py-8">
-              <p className="text-[0.875rem] font-medium text-azure">
-                Track {track.roman}
-              </p>
-              <h3 className="mt-1.5 text-[1.5rem] leading-[1.22] font-light text-ink">
-                {track.title}
-              </h3>
-              <ul className="mt-5 space-y-3">
-                {track.subThemes.map((sub) => (
-                  <li
-                    key={sub}
-                    className="flex items-start gap-3 text-[0.96875rem] leading-[1.65] text-ink-secondary"
-                  >
+                  <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+                    <span className="hidden text-[0.875rem] text-ink-muted sm:inline">
+                      {track.subThemes.length} topics
+                    </span>
                     <span
                       aria-hidden="true"
-                      className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-azure"
-                    />
-                    <span>{sub}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
+                      className={`flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 sm:h-9 sm:w-9 ${
+                        isOpen
+                          ? 'liquid-glass-azure text-ink'
+                          : 'liquid-glass-pill text-ink group-hover:text-azure'
+                      }`}
+                    >
+                      <Plus
+                        className={`h-4 w-4 transition-transform duration-200 ${
+                          isOpen ? 'rotate-45' : 'rotate-0'
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                    </span>
+                  </div>
+                </button>
+
+                {/* Smooth CSS grid-row accordion reveal */}
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                    isOpen
+                      ? 'grid-rows-[1fr] opacity-100'
+                      : 'grid-rows-[0fr] opacity-0'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="border-t border-rule px-4 pt-5 pb-6 sm:px-7 sm:pt-6 sm:pb-7 sm:pl-[118px]">
+                      <p className="mb-3.5 text-[0.8125rem] text-ink-muted sm:hidden">
+                        {track.subThemes.length} topics
+                      </p>
+
+                      <ul className="space-y-3 sm:space-y-3.5">
+                        {track.subThemes.map((sub) => (
+                          <li
+                            key={sub}
+                            className="flex items-start gap-3 text-[0.95rem] leading-[1.65] text-ink-secondary sm:text-[1rem] sm:leading-[1.68]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-azure"
+                            />
+                            <span className="min-w-0 break-words">{sub}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <a
+                        href={CONFERENCE_META.registrationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group/link mt-5 inline-flex min-h-[44px] items-center gap-2 text-[0.9375rem] font-medium text-azure transition-opacity hover:opacity-75 sm:mt-6 sm:min-h-0"
+                      >
+                        <span>Submit an abstract under Track {track.roman}</span>
+                        <ArrowRight
+                          className="h-4 w-4 shrink-0 transition-transform group-hover/link:translate-x-1"
+                          strokeWidth={1.75}
+                        />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

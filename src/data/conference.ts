@@ -1,4 +1,6 @@
 export interface ImportantDate {
+  /** Last day (IST) as YYYY-MM-DD, for the days-left note. */
+  deadline?: string;
   date: string;
   label: string;
   note?: string;
@@ -48,6 +50,9 @@ export const CONFERENCE_META = {
     'Earth Observation, GeoAI and Spatial Science for Viksit Bharat @2047 & Sustainable Global Futures',
   dates: 'February 1–3, 2027',
   datesCompact: '01–03 Feb 2027',
+  // Used by the hero countdown (Indian Standard Time).
+  startsAt: '2027-02-01T00:00:00+05:30',
+  endsAt: '2027-02-04T00:00:00+05:30',
   organizer: 'Department of Geography, Institute of Science',
   university: 'Banaras Hindu University, Varanasi',
   location: 'Varanasi, U.P., Bharat',
@@ -55,9 +60,8 @@ export const CONFERENCE_META = {
   registrationUrl: 'https://surl.li/swygrk',
   mapUrl: 'https://maps.app.goo.gl/kMrbzm4uZHzbWBzf9',
   email: 'geointel2027@gmail.com',
-  // Drop the official payment QR PNG into public/payment-qr.png and set this path
-  // (e.g., '/payment-qr.png') to display it directly in the Payment panel.
-  paymentQrPath: null as string | null,
+  // Official UPI payment QR from the conference brochure, stored in public/.
+  paymentQrPath: '/payment-qr.png' as string | null,
 } as const;
 
 export const PARTNER_MARKS = [
@@ -74,6 +78,7 @@ export const IMPORTANT_DATES: readonly ImportantDate[] = [
   },
   {
     date: '31 Dec 2026',
+    deadline: '2026-12-31',
     label: 'Extended Abstract Deadline',
     note: 'Extended from 21 Dec',
     highlight: true,
@@ -84,7 +89,8 @@ export const IMPORTANT_DATES: readonly ImportantDate[] = [
   },
   {
     date: '10 Jan 2027',
-    label: 'Registration & Full Paper',
+    deadline: '2027-01-10',
+    label: 'Fee Payment & Full Paper',
     note: 'Post acceptance',
   },
   {
@@ -192,6 +198,11 @@ export const CALL_FOR_PAPERS = {
   summary:
     'Presentations and poster presentations on the theoretical and methodological aspects of identified fields and related areas are welcomed. Submitted papers will be reviewed by the expert committee, and only recommended papers will be considered for publication in proceedings or an edited volume.',
   specs: [
+    {
+      label: 'Who Can Submit',
+      value:
+        'Researchers, faculty, research scholars, students and practitioners working across the five tracks',
+    },
     { label: 'Presentation Formats', value: 'Oral & Poster Presentations' },
     { label: 'Abstract Length', value: 'Maximum 300 words' },
     { label: 'Keywords Required', value: '4–6 suitable keywords' },
@@ -264,7 +275,7 @@ export const PATRONS: readonly Person[] = [
   },
   {
     role: 'Co-Patron',
-    name: 'Prof. Krishna Nand Singh',
+    name: 'Sr. Prof. Krishna Nand Singh',
     affiliation: 'Dean, Faculty of Science, BHU',
   },
   {
@@ -274,10 +285,15 @@ export const PATRONS: readonly Person[] = [
   },
 ] as const;
 
-export const EXECUTIVE_TEAM = [
+export const EXECUTIVE_TEAM: readonly {
+  role: string;
+  members: readonly string[];
+  affiliation?: string;
+}[] = [
   {
     role: 'Convener',
     members: ['Prof. Amit Kumar'],
+    affiliation: 'Department of Geography, Institute of Science, BHU',
   },
   {
     role: 'Co-Conveners',

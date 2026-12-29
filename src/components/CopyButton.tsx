@@ -46,7 +46,7 @@ export function CopyButton({ value, label, className = '' }: CopyButtonProps) {
       type="button"
       onClick={handleCopy}
       aria-label={copied ? `${label} copied` : `Copy ${label}`}
-      className={`no-print inline-flex cursor-pointer items-center gap-1.5 border border-rule bg-surface px-3 py-1.5 text-[0.8125rem] font-medium text-ink-secondary transition-colors hover:border-azure hover:text-azure focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure ${className}`}
+      className={`no-print liquid-glass-pill inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-medium text-ink-secondary transition-all duration-200 hover:text-azure focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure pointer-coarse:min-h-11 sm:px-3 pointer-fine:min-h-0 ${className}`}
     >
       {copied ? (
         <>
