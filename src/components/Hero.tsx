@@ -59,7 +59,7 @@ export function Hero() {
 
   return (
     <section id="top" className="relative overflow-x-clip bg-studio">
-      <div className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-studio pt-[calc(env(safe-area-inset-top)+72px)] sm:pt-20">
+      <div className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-studio pb-[60px] lg:pb-0 pt-[calc(env(safe-area-inset-top)+72px)] sm:pt-20">
         {/* Seamless crossfading studio instrument backgrounds */}
         {HERO_SLIDES.map((slide, index) => {
           const isActive = index === activeSlide;
@@ -111,7 +111,7 @@ export function Hero() {
 
         {/* Phones and tablets: the instrument gets its own space, running off the right edge */}
         <div
-          className="relative mt-3 h-[clamp(190px,30svh,250px)] overflow-hidden sm:h-[380px] lg:hidden"
+          className="relative mt-3 h-[clamp(130px,calc(100svh-630px),260px)] overflow-hidden sm:h-[380px] lg:hidden"
           style={{
             WebkitMaskImage: 'linear-gradient(180deg, black 72%, transparent)',
             maskImage: 'linear-gradient(180deg, black 72%, transparent)',

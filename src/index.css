@@ -337,6 +337,11 @@
   }
 }
 
+/* The tab bar steps aside while the keyboard is open */
+body:has(input:focus) .mobile-tab-bar {
+  display: none;
+}
+
 /* ---------- Phones: plain reading pages, no cards or colour washes ---------- */
 @media (max-width: 639px) {
   .ambient-field-light {
@@ -358,6 +363,12 @@
 
   .phone-flat::before {
     display: none;
+  }
+
+  /* A clear start for every section */
+  main section h2 {
+    font-size: 2.125rem;
+    font-weight: 400;
   }
 
   /* Rows in a list */

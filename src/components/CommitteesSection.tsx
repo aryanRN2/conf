@@ -62,7 +62,7 @@ export function CommitteesSection() {
         <div className="phone-flat liquid-glass mt-8 grid gap-6 rounded-3xl p-5 sm:mt-4 sm:grid-cols-3 sm:gap-8 sm:p-8">
           {EXECUTIVE_TEAM.map((group) => (
             <div key={group.role}>
-              <p className="text-[0.84375rem] font-medium text-[#00508f] sm:text-[0.875rem]">
+              <p className="text-[0.84375rem] font-medium text-gold sm:text-[0.875rem]">
                 {group.role}
               </p>
               <ul className="mt-2.5 space-y-1 sm:mt-3 sm:space-y-1.5">

@@ -4,7 +4,7 @@ import { CONFERENCE_META, NAV_ITEMS } from '../data/conference';
 export function Footer() {
   return (
     <footer className="ambient-field-light border-t border-white/60 text-ink">
-      <div className="mx-auto max-w-[1440px] px-4 pt-12 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-14 sm:pb-14 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 pt-12 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-14 sm:pb-28 lg:pb-14 lg:px-12">
         <div className="grid gap-8 border-b border-rule pb-8 sm:gap-10 sm:pb-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="font-serif text-[1.6rem] font-light text-ink sm:text-[1.75rem]">
