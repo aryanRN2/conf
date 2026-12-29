@@ -13,7 +13,7 @@ export function CallForPapersSection() {
             <h2 className="text-[clamp(1.75rem,4.5vw,2.6rem)] leading-[1.1] font-light tracking-[-0.03em] text-ink">
               Call for Papers
             </h2>
-            <p className="mt-4 max-w-[46ch] text-[0.96875rem] leading-[1.7] text-ink-secondary sm:mt-5 sm:text-[1rem]">
+            <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-[1.65] text-ink-secondary sm:mt-5 sm:text-[1rem]">
               {CALL_FOR_PAPERS.summary}
             </p>
 
@@ -31,24 +31,34 @@ export function CallForPapersSection() {
             </a>
           </div>
 
-          <div className="lg:col-span-7">
-            <div className="liquid-glass rounded-3xl px-5 py-1.5 sm:px-8 sm:py-2">
-              <dl className="divide-y divide-rule">
-                {CALL_FOR_PAPERS.specs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    className="grid gap-1 py-3.5 sm:grid-cols-12 sm:items-baseline sm:gap-4 sm:py-4"
-                  >
-                    <dt className="text-[0.8125rem] font-medium text-ink-muted sm:col-span-5 sm:text-[0.875rem]">
-                      {spec.label}
-                    </dt>
-                    <dd className="text-[0.95rem] leading-snug text-ink sm:col-span-7 sm:text-[0.96875rem]">
-                      {spec.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+          <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:col-span-7">
+            {CALL_FOR_PAPERS.cards.map((card) => (
+              <article
+                key={card.title}
+                className="phone-flat phone-divided liquid-glass rounded-3xl p-5 sm:p-7 sm:last:col-span-2"
+              >
+                <h3 className="text-[1.35rem] leading-[1.2] font-light tracking-[-0.015em] text-ink sm:text-[1.45rem]">
+                  {card.title}
+                </h3>
+                <dl className="mt-3 space-y-4 border-rule sm:mt-4 sm:border-t sm:pt-4">
+                  {card.specs.map((spec) => (
+                    <div key={spec.label}>
+                      <dt className="text-[0.875rem] text-ink-muted">
+                        {spec.label}
+                      </dt>
+                      <dd className="mt-0.5 text-[1rem] leading-[1.5] font-medium text-ink">
+                        {spec.value}
+                        {spec.note && (
+                          <span className="block text-[0.875rem] font-normal text-ink-secondary">
+                            {spec.note}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+            ))}
           </div>
         </div>
       </div>

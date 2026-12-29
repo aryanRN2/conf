@@ -39,11 +39,11 @@ export function CommitteesSection() {
         </h2>
 
         {/* Patrons & Chair */}
-        <div className="mt-8 grid gap-3.5 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        <div className="mt-5 grid sm:gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {PATRONS.map((person) => (
             <article
               key={person.name}
-              className="liquid-glass rounded-3xl p-5 sm:p-6"
+              className="phone-flat phone-row liquid-glass rounded-3xl p-5 sm:p-6"
             >
               <p className="text-[0.8125rem] font-medium text-gold">
                 {person.role}
@@ -59,10 +59,10 @@ export function CommitteesSection() {
         </div>
 
         {/* Executive Organizing Roles */}
-        <div className="liquid-glass mt-3.5 grid gap-6 rounded-3xl p-5 sm:mt-4 sm:grid-cols-3 sm:gap-8 sm:p-8">
+        <div className="phone-flat liquid-glass mt-8 grid gap-6 rounded-3xl p-5 sm:mt-4 sm:grid-cols-3 sm:gap-8 sm:p-8">
           {EXECUTIVE_TEAM.map((group) => (
             <div key={group.role}>
-              <p className="text-[0.84375rem] font-medium text-azure sm:text-[0.875rem]">
+              <p className="text-[0.84375rem] font-medium text-[#00508f] sm:text-[0.875rem]">
                 {group.role}
               </p>
               <ul className="mt-2.5 space-y-1 sm:mt-3 sm:space-y-1.5">
@@ -173,7 +173,7 @@ export function CommitteesSection() {
               role="tabpanel"
               id="panel-national"
               aria-labelledby="tab-national"
-              className="liquid-glass mt-3 rounded-3xl p-5 sm:mt-4 sm:p-8"
+              className="phone-flat liquid-glass mt-5 rounded-3xl p-5 sm:mt-4 sm:p-8"
             >
               {query.trim() && (
                 <p className="mb-5 text-[0.875rem] text-ink-muted">
@@ -235,7 +235,7 @@ export function CommitteesSection() {
               role="tabpanel"
               id="panel-organizing"
               aria-labelledby="tab-organizing"
-              className="liquid-glass mt-3 grid gap-8 rounded-3xl p-5 sm:mt-4 sm:gap-12 sm:p-8 md:grid-cols-12"
+              className="phone-flat liquid-glass mt-5 grid gap-8 rounded-3xl p-5 sm:mt-4 sm:gap-12 sm:p-8 md:grid-cols-12"
             >
               <div className="md:col-span-5">
                 <h3 className="text-[1.2rem] font-light text-ink sm:text-[1.25rem]">

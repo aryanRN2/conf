@@ -217,39 +217,33 @@ function ImportantDates() {
   return (
     <div className="ambient-field-light border-y border-white/60 py-5 sm:py-6">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
-        <div className="liquid-glass grid grid-cols-2 rounded-3xl lg:grid-cols-5">
-          {IMPORTANT_DATES.map((item, idx) => {
+        <ol className="grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-5">
+          {IMPORTANT_DATES.map((item) => {
             const isNext = item === next;
             return (
-              <div
+              <li
                 key={item.label}
-                className={`relative border-rule px-4 py-4 last:col-span-2 sm:px-6 sm:py-5 lg:border-t-0 lg:last:col-span-1 ${
-                  idx >= 2 ? 'border-t' : ''
-                } ${idx % 2 === 1 ? 'border-l' : ''} ${idx > 0 ? 'lg:border-l' : ''}`}
+                className={`phone-flat phone-row phone-date liquid-glass rounded-3xl p-4 sm:p-5 sm:last:col-span-2 lg:last:col-span-1 ${
+                  isNext ? 'liquid-glass-selected' : ''
+                }`}
               >
-                {isNext && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 right-4 left-4 h-[2.5px] rounded-full bg-azure sm:right-6 sm:left-6"
-                  />
-                )}
                 <p className="text-[1rem] font-medium tabular-nums text-ink">
                   {item.date}
                 </p>
-                <p className="mt-1 text-[0.875rem] leading-snug text-ink-secondary sm:text-[0.9375rem]">
+                <p className="text-[1rem] leading-snug text-ink-secondary sm:mt-1 sm:text-[0.9375rem]">
                   {item.label}
                 </p>
                 {isNext && (
-                  <p className="mt-2 inline-block rounded-full bg-azure/15 px-2.5 py-1 text-[0.8125rem] font-medium text-[#00508f]">
+                  <p className="col-start-2 mt-2 w-fit rounded-full bg-azure/15 px-2.5 py-1 text-[0.8125rem] font-medium text-[#00508f]">
                     {daysLeft === 0
                       ? 'Last day today'
                       : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`}
                   </p>
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </div>
     </div>
   );

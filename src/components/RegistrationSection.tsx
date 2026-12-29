@@ -1,8 +1,8 @@
-import { ArrowRight, Download } from 'lucide-react';
+import { ArrowRight, Check, Download } from 'lucide-react';
 import {
-  ACCOMMODATION_FEES,
   BANK_DETAILS,
   CONFERENCE_META,
+  LATE_FEE,
   REGISTRATION_FEES,
   REGISTRATION_INCLUSIONS,
 } from '../data/conference';
@@ -24,102 +24,68 @@ export function RegistrationSection() {
           </p>
         </div>
 
-        {/* Fees & Accommodation Glass Cards */}
-        <div className="mt-8 grid gap-5 sm:mt-12 sm:gap-6 lg:grid-cols-12">
-          <div className="liquid-glass rounded-3xl p-5 sm:p-8 lg:col-span-7">
-            <h3 className="text-[1.35rem] font-light text-ink sm:text-[1.45rem]">
-              Registration Fee
-            </h3>
-            <div className="mt-4 overflow-x-auto border-t border-rule-strong">
-              <table className="w-full border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-rule">
-                    <th className="py-3 pr-4 text-[0.8125rem] font-medium text-ink-muted sm:text-[0.875rem]">
-                      Category
-                    </th>
-                    <th className="py-3 text-right whitespace-nowrap text-[0.8125rem] font-medium text-ink-muted sm:text-[0.875rem]">
-                      Fee (INR)
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-rule">
-                  {REGISTRATION_FEES.map((item) => (
-                    <tr key={item.category}>
-                      <td className="py-3.5 pr-4 sm:py-4">
-                        <span className="block text-[0.95rem] font-medium text-ink sm:text-[1rem]">
-                          {item.category}
-                        </span>
-                        {item.qualifier && (
-                          <span className="mt-0.5 block text-[0.8125rem] text-ink-muted sm:text-[0.875rem]">
-                            {item.qualifier}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 text-right whitespace-nowrap font-serif text-[1.35rem] font-light tabular-nums text-ink sm:py-4 sm:text-[1.45rem]">
-                        {item.amount}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-4 max-w-[62ch] text-[0.875rem] leading-[1.6] text-ink-muted sm:text-[0.9375rem]">
-              {REGISTRATION_INCLUSIONS}
-            </p>
-          </div>
-
-          <div className="liquid-glass rounded-3xl p-5 sm:p-8 lg:col-span-5">
-            <h3 className="text-[1.35rem] font-light text-ink sm:text-[1.45rem]">
-              Accommodation<span className="text-gold">*</span>
-            </h3>
-            <div className="mt-4 overflow-x-auto border-t border-rule-strong">
-              <table className="w-full border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-rule">
-                    <th className="py-3 pr-4 text-[0.8125rem] font-medium text-ink-muted sm:text-[0.875rem]">
-                      Category
-                    </th>
-                    <th className="py-3 text-right whitespace-nowrap text-[0.8125rem] font-medium text-ink-muted sm:text-[0.875rem]">
-                      Per Day
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-rule">
-                  {ACCOMMODATION_FEES.map((item) => (
-                    <tr key={item.category}>
-                      <td className="py-3.5 pr-4 sm:py-4">
-                        <span className="block text-[0.95rem] font-medium text-ink sm:text-[1rem]">
-                          {item.category}
-                        </span>
-                        {item.qualifier && (
-                          <span className="mt-0.5 block text-[0.8125rem] text-ink-muted sm:text-[0.875rem]">
-                            {item.qualifier}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 text-right whitespace-nowrap font-serif text-[1.35rem] font-light tabular-nums text-ink sm:py-4 sm:text-[1.45rem]">
-                        {item.amount}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-4 text-[0.875rem] leading-[1.6] text-ink-muted sm:text-[0.9375rem]">
-              *Based on early bird registration and availability.
-            </p>
-          </div>
+        {/* One card per kind of participant */}
+        <div className="mt-8 grid gap-3.5 sm:mt-12 sm:gap-4 md:grid-cols-3">
+          {REGISTRATION_FEES.map((item) => (
+            <article
+              key={item.category}
+              className="phone-flat phone-divided phone-fee liquid-glass flex flex-col rounded-3xl p-5 sm:p-7 md:p-5 lg:p-7"
+            >
+              <h3 className="font-sans text-[1rem] leading-[1.4] font-medium text-ink">
+                {item.category}
+              </h3>
+              <p className="font-serif sm:mt-3 text-[1.9rem] leading-none sm:text-[2.6rem] font-light tracking-[-0.03em] tabular-nums text-ink">
+                {item.amount}
+              </p>
+              <p className="mt-2 text-[0.875rem] text-ink-secondary">
+                {LATE_FEE} for late or spot registration
+              </p>
+              <p className="mt-1 border-rule text-[0.9375rem] sm:mt-5 sm:border-t sm:pt-4 leading-[1.5] text-ink-secondary">
+                {item.accommodation ? (
+                  <>
+                    Accommodation*{' '}
+                    <span className="font-medium text-ink">
+                      {item.accommodation}
+                    </span>{' '}
+                    per day, sharing
+                  </>
+                ) : (
+                  'For accommodation, please contact the organisers'
+                )}
+              </p>
+            </article>
+          ))}
         </div>
 
-        {/* Bank Details */}
-        <div className="mt-10 border-t border-rule pt-10 sm:mt-14 sm:pt-12">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="w-full max-w-3xl">
-              <h3 className="text-[1.35rem] font-light text-ink sm:text-[1.45rem]">
-                Bank Details for Payment
-              </h3>
+        <div className="phone-flat phone-divided liquid-glass mt-6 rounded-3xl p-5 sm:mt-4 sm:p-7">
+          <h3 className="font-sans text-[1rem] font-medium text-ink">
+            Included with every registration
+          </h3>
+          <ul className="mt-3 flex flex-col gap-x-7 gap-y-2.5 text-[1rem] text-ink-secondary sm:flex-row sm:text-[0.9375rem] sm:flex-wrap">
+            {REGISTRATION_INCLUSIONS.map((inclusion) => (
+              <li key={inclusion} className="flex items-center gap-2">
+                <Check
+                  className="h-4 w-4 shrink-0 text-azure"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                {inclusion}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-4 text-[0.875rem] leading-[1.6] text-ink-secondary">
+          *Based on early bird registration and availability.
+        </p>
 
-              <dl className="liquid-glass mt-4 divide-y divide-rule rounded-3xl px-5 sm:px-6">
+        {/* Payment */}
+        <div className="mt-10 sm:mt-14">
+          <h3 className="text-[1.35rem] font-light text-ink sm:text-[1.45rem]">
+            Bank Details for Payment
+          </h3>
+          <div className="mt-4 grid items-start gap-3.5 sm:gap-4 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <dl className="phone-flat liquid-glass divide-y divide-rule rounded-3xl px-5 sm:px-6">
                 {BANK_DETAILS.map((field) => (
                   <div
                     key={field.label}
@@ -143,9 +109,10 @@ export function RegistrationSection() {
                   </div>
                 ))}
               </dl>
-
+            </div>
+            <div className="lg:col-span-5">
               {CONFERENCE_META.paymentQrPath ? (
-                <div className="liquid-glass mt-4 flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
+                <div className="phone-flat liquid-glass mt-4 flex flex-col gap-4 rounded-3xl p-5 sm:mt-0 sm:flex-row sm:items-center sm:gap-6 sm:p-7 lg:flex-col lg:items-start">
                   <img
                     src={CONFERENCE_META.paymentQrPath}
                     alt="Official GeoIntelligence 2027 UPI payment QR code"
@@ -187,20 +154,20 @@ export function RegistrationSection() {
                   official conference brochure.
                 </p>
               )}
-            </div>
 
-            <a
-              href={CONFERENCE_META.registrationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="liquid-glass-azure group inline-flex h-[54px] w-full shrink-0 items-center justify-between gap-6 rounded-full px-6 text-[0.9375rem] font-medium text-ink transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:h-14 sm:w-auto"
-            >
-              <span>Complete Registration</span>
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                strokeWidth={1.75}
-              />
-            </a>
+              <a
+                href={CONFERENCE_META.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="liquid-glass-azure group mt-4 flex h-14 w-full items-center justify-between gap-6 rounded-full px-6 text-[0.9375rem] font-medium text-ink transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "
+              >
+                <span>Complete Registration</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                  strokeWidth={1.75}
+                />
+              </a>
+            </div>
           </div>
         </div>
       </div>

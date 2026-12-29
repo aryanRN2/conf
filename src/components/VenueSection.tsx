@@ -16,7 +16,7 @@ export function VenueSection() {
               Venue
             </h2>
 
-            <div className="liquid-glass mt-5 rounded-3xl p-5 sm:mt-6 sm:p-8">
+            <div className="phone-flat liquid-glass mt-5 rounded-3xl p-5 sm:mt-6 sm:p-8">
               <div className="flex items-start gap-3">
                 <MapPin
                   className="mt-1 h-5 w-5 shrink-0 text-azure"
@@ -76,7 +76,7 @@ export function VenueSection() {
               For queries about abstracts, registration, or accommodation:
             </p>
 
-            <div className="liquid-glass mt-5 divide-y divide-rule rounded-3xl px-5 py-1 sm:mt-6 sm:px-7">
+            <div className="phone-flat liquid-glass mt-3 divide-y divide-rule rounded-3xl px-5 py-1 sm:mt-6 sm:px-7">
               {CONTACTS.map((contact) => (
                 <div key={contact.name} className="py-4 sm:py-5">
                   <p className="font-serif text-[1.2rem] font-light text-ink sm:text-[1.25rem]">

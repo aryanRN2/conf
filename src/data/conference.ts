@@ -18,7 +18,8 @@ export interface Track {
 export interface FeeItem {
   category: string;
   amount: string;
-  qualifier?: string;
+  /** Per day, on a sharing basis. */
+  accommodation?: string;
 }
 
 export interface BankField {
@@ -194,58 +195,85 @@ export const TRACKS: readonly Track[] = [
   },
 ] as const;
 
-export const CALL_FOR_PAPERS = {
+interface PaperCard {
+  title: string;
+  specs: readonly { label: string; value: string; note?: string }[];
+}
+
+export const CALL_FOR_PAPERS: {
+  summary: string;
+  cards: readonly PaperCard[];
+} = {
   summary:
     'Presentations and poster presentations on the theoretical and methodological aspects of identified fields and related areas are welcomed. Submitted papers will be reviewed by the expert committee, and only recommended papers will be considered for publication in proceedings or an edited volume.',
-  specs: [
+  cards: [
     {
-      label: 'Who Can Submit',
-      value:
-        'Researchers, faculty, research scholars, students and practitioners working across the five tracks',
-    },
-    { label: 'Presentation Formats', value: 'Oral & Poster Presentations' },
-    { label: 'Abstract Length', value: 'Maximum 300 words' },
-    { label: 'Keywords Required', value: '4–6 suitable keywords' },
-    {
-      label: 'Originality Policy',
-      value: 'Free from plagiarism and AI-generated content',
-    },
-    {
-      label: 'Extended Abstract Deadline',
-      value: '31 December 2026 (extended from 21 December 2026)',
+      title: 'Abstract',
+      specs: [
+        {
+          label: 'Deadline',
+          value: '31 December 2026',
+          note: 'Extended from 21 December 2026',
+        },
+        { label: 'Length', value: 'Maximum 300 words' },
+        { label: 'Keywords', value: '4–6 suitable keywords' },
+      ],
     },
     {
-      label: 'Full Paper Submission',
-      value: '10 January 2027 (after intimation of acceptance)',
+      title: 'Full paper',
+      specs: [
+        {
+          label: 'Deadline',
+          value: '10 January 2027',
+          note: 'After intimation of acceptance',
+        },
+        {
+          label: 'Publication',
+          value: 'Expert-reviewed proceedings / edited volume',
+        },
+      ],
     },
     {
-      label: 'Publication Pathway',
-      value: 'Expert-reviewed proceedings / edited volume',
+      title: 'Taking part',
+      specs: [
+        {
+          label: 'Who can submit',
+          value:
+            'Researchers, faculty, research scholars, students and practitioners working across the five tracks',
+        },
+        { label: 'Formats', value: 'Oral and poster presentations' },
+        {
+          label: 'Originality',
+          value: 'Free from plagiarism and AI-generated content',
+        },
+      ],
     },
   ],
-} as const;
+};
 
 export const REGISTRATION_FEES: readonly FeeItem[] = [
-  { category: 'Delegate / Faculty', amount: '₹4,500' },
-  { category: 'Research Scholars / Students', amount: '₹3,500' },
-  { category: 'Accompanying Person', amount: '₹3,500' },
   {
-    category: 'Late / Spot Registration',
-    amount: '+₹500',
-    qualifier: 'Extra, in addition to the respective registration fee',
+    category: 'Delegate / Faculty',
+    amount: '₹4,500',
+    accommodation: '₹1,000',
   },
-] as const;
-
-export const REGISTRATION_INCLUSIONS =
-  'Registration covers access to all technical sessions, conference kit, banquet, lunches and teas, and participation certificate.';
-
-export const ACCOMMODATION_FEES: readonly FeeItem[] = [
-  { category: 'Delegate / Faculty', amount: '₹1,000', qualifier: 'Sharing / day' },
   {
     category: 'Research Scholars / Students',
-    amount: '₹500',
-    qualifier: 'Sharing / day',
+    amount: '₹3,500',
+    accommodation: '₹500',
   },
+  { category: 'Accompanying Person', amount: '₹3,500' },
+];
+
+/** Added to any registration fee. */
+export const LATE_FEE = '+₹500';
+
+export const REGISTRATION_INCLUSIONS = [
+  'All technical sessions',
+  'Conference kit',
+  'Banquet',
+  'Lunches and teas',
+  'Participation certificate',
 ] as const;
 
 export const BANK_DETAILS: readonly BankField[] = [

@@ -25,27 +25,49 @@ const DRAWINGS: readonly ReactNode[] = [
     <circle cx="34" cy="35" r="11" />
     <circle cx="60" cy="24" r="14" />
     <circle cx="88" cy="38" r="10" />
-    <path d="M14 48c9-2 10-24 20-24 9 0 13-14 26-14s14 18 28 18c9 0 9 12 18 16" className="text-azure" strokeDasharray="3 3" />
+    <path
+      d="M14 48c9-2 10-24 20-24 9 0 13-14 26-14s14 18 28 18c9 0 9 12 18 16"
+      className="text-azure"
+      strokeDasharray="3 3"
+    />
   </>,
   // IV: parcels, river, buildings
   <>
     <path d="M14 64V36h30v28zM14 50h30M29 36v28" />
-    <path d="M56 10c-9 12 8 18 0 30s6 16 0 24M66 10c-9 12 8 18 0 30s6 16 0 24" className="text-azure" />
+    <path
+      d="M56 10c-9 12 8 18 0 30s6 16 0 24M66 10c-9 12 8 18 0 30s6 16 0 24"
+      className="text-azure"
+    />
     <path d="M78 64V28h13v36M91 64V16h15v48M74 64h34M83 36h3M83 44h3M83 52h3M97 25h3M97 34h3M97 43h3M97 52h3" />
   </>,
   // V: linked places leading to one decision
   <>
-    <path d="M27 20 60 38M93 18 60 38M24 56l36-18M95 58 60 38" className="text-rule-strong" />
+    <path
+      d="M27 20 60 38M93 18 60 38M24 56l36-18M95 58 60 38"
+      className="text-rule-strong"
+    />
     <circle cx="24" cy="18" r="5" />
     <circle cx="96" cy="16" r="5" />
     <circle cx="20" cy="58" r="5" />
     <circle cx="99" cy="60" r="5" />
-    <circle cx="60" cy="38" r="11" className="text-azure" fill="var(--color-surface)" />
+    <circle
+      cx="60"
+      cy="38"
+      r="11"
+      className="text-azure"
+      fill="var(--color-surface)"
+    />
     <path d="m55 38 4 4 7-8" className="text-azure" />
   </>,
 ];
 
-function TrackDrawing({ index, className }: { index: number; className: string }) {
+function TrackDrawing({
+  index,
+  className,
+}: {
+  index: number;
+  className: string;
+}) {
   return (
     <svg
       viewBox="0 0 120 72"
@@ -211,7 +233,11 @@ export function ThemesExplorer() {
                   aria-label="Clear search"
                   className="absolute top-0 right-0 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-azure"
                 >
-                  <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <X
+                    className="h-4 w-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </button>
               )}
             </div>
@@ -259,9 +285,7 @@ export function ThemesExplorer() {
                   onClick={() => setActive(i)}
                   onKeyDown={onTabKey}
                   className={`liquid-glass group flex cursor-pointer flex-col rounded-3xl p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure ${
-                    on
-                      ? 'liquid-glass-selected'
-                      : 'liquid-glass-hover'
+                    on ? 'liquid-glass-selected' : 'liquid-glass-hover'
                   }`}
                 >
                   <TrackDrawing
@@ -275,7 +299,9 @@ export function ThemesExplorer() {
                     {track.shortTitle}
                   </span>
                   <span className="mt-auto flex items-center justify-between gap-2 border-t border-rule pt-3 text-[0.875rem] font-medium text-ink">
-                    <span>{term || on ? countLabel(i) : `See ${countLabel(i)}`}</span>
+                    <span>
+                      {term || on ? countLabel(i) : `See ${countLabel(i)}`}
+                    </span>
                     <ArrowDown
                       className={`h-4 w-4 transition-transform ${on ? 'text-azure' : 'group-hover:translate-y-0.5'}`}
                       strokeWidth={1.75}
@@ -309,14 +335,14 @@ export function ThemesExplorer() {
         </div>
 
         {/* Small screens: the same tracks, each opening in place */}
-        <div className="mt-8 space-y-3 lg:hidden">
+        <div className="mt-6 sm:mt-8 sm:space-y-3 lg:hidden">
           {TRACKS.map((track, i) => {
             const open = mobileOpen && i === active;
             const dim = term && !matches[i];
             return (
               <div
                 key={track.roman}
-                className={`liquid-glass rounded-3xl ${open ? 'liquid-glass-selected' : ''}`}
+                className={`phone-flat phone-row liquid-glass rounded-3xl ${open ? 'liquid-glass-selected' : ''}`}
               >
                 <h3 className="font-sans">
                   <button
@@ -334,11 +360,11 @@ export function ThemesExplorer() {
                         }
                       });
                     }}
-                    className="flex w-full cursor-pointer items-center gap-4 rounded-3xl p-4 text-left sm:p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-azure"
+                    className="flex w-full cursor-pointer items-center gap-4 py-4 text-left sm:rounded-3xl sm:p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-azure"
                   >
                     <TrackDrawing
                       index={i}
-                      className={`h-12 w-20 shrink-0 text-ink ${dim ? 'opacity-35' : ''}`}
+                      className={`h-10 w-[4.2rem] shrink-0 sm:h-12 sm:w-20 text-ink ${dim ? 'opacity-35' : ''}`}
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block font-serif text-[1.2rem] leading-[1.2] font-normal text-ink">
@@ -355,7 +381,11 @@ export function ThemesExplorer() {
                     />
                   </button>
                 </h3>
-                <div id={`${uid}-m-${i}`} hidden={!open} className="px-4 pb-6 sm:px-5">
+                <div
+                  id={`${uid}-m-${i}`}
+                  hidden={!open}
+                  className="pb-8 sm:px-5 sm:pb-6"
+                >
                   <p className="mb-6 text-[1rem] leading-[1.5] font-medium text-ink">
                     {track.title}
                   </p>
