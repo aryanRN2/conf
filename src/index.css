@@ -652,6 +652,7 @@ html:has(.story[data-paged='true']) {
   position: relative;
   height: 100svh;
   overflow: hidden;
+  overflow: clip;
   touch-action: pinch-zoom;
 }
 
@@ -883,7 +884,7 @@ html:has(.story[data-paged='true']) {
 
 @media (max-width: 639px) {
   .page > section:first-child {
-    padding-top: 6.5rem;
+    padding-top: 5.75rem;
   }
 
   main .story .story-title {
@@ -1001,5 +1002,23 @@ html:has(.story[data-paged='true']) {
 
   .story-body p + p {
     display: block;
+  }
+}
+
+/* Phones and tablets: the top of the page is plain and scrolls away */
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
+  .nav-capsule {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .nav-capsule::before {
+    display: none;
   }
 }

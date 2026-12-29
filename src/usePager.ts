@@ -48,7 +48,7 @@ export function usePager(
       else goTo(next);
     };
     const busy = () =>
-      document.querySelector('dialog[open], #mobile-nav-drawer') !== null;
+      document.querySelector('dialog[open]') !== null;
 
     const onWheel = (e: WheelEvent) => {
       if (busy() || e.ctrlKey || Math.abs(e.deltaY) < 4) return;

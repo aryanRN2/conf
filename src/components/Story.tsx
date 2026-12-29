@@ -117,7 +117,8 @@ export function Story({ onScreen }: { onScreen: (index: number) => void }) {
         {SCENES.map((scene, i) => (
           <div
             key={scene.name}
-            id={i === 1 ? 'about' : undefined}
+            // Only when stacked: with paging, the browser would scroll to it.
+            id={i === 1 && !paged ? 'about' : undefined}
             className="story-scene"
             data-active={i === active}
             data-place={i < active ? 'before' : i > active ? 'after' : 'here'}

@@ -355,7 +355,7 @@ export function ThemesExplorer() {
                       // Closing the track above can pull this one off screen.
                       const el = e.currentTarget;
                       requestAnimationFrame(() => {
-                        if (el.getBoundingClientRect().top < 80) {
+                        if (el.getBoundingClientRect().top < 8) {
                           el.scrollIntoView({ block: 'start' });
                         }
                       });
