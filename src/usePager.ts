@@ -1,18 +1,95 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 /** Screens tall enough to show one full screen at a time. */
 const ROOMY =
   '(min-width: 1024px) and (min-height: 600px), (min-height: 660px)';
 
-const SWIPE_PX = 40;
-/** Matches the slide in index.css, so one screen settles before the next. */
-const SLIDE_MS = 700;
-/** A trackpad keeps sending events after the fingers lift. */
-const QUIET_MS = 180;
+/** How far a scroll must pull the screen, in pixels, before it turns. */
+const SCROLL_THRESHOLD = 90;
+/** The same for a finger, as a share of the screen height. */
+const SWIPE_THRESHOLD = 0.16;
+/** A quick flick, in pixels per millisecond, turns at any distance. */
+const FLICK_SPEED = 0.25;
+/** How long a turn takes. The faster the hand, the closer to the quickest. */
+const SLIDE_MS = 420;
+const QUICKEST_MS = 170;
+/** Scrolling has stopped when nothing arrives for this long. */
+const REST_MS = 130;
+/** Trailing trackpad momentum after leaving Story for the next page. */
+const INERTIA_REST_MS = 180;
+const INERTIA_MIN_MS = 450;
+const INERTIA_MAX_MS = 1800;
+
+let stopInertiaGuard: (() => void) | null = null;
 
 /**
- * Turns one scroll, swipe or key press into one screen. On very short screens
- * `paged` is false and the screens are stacked and scrolled as usual.
+ * Swallows trailing trackpad/wheel inertia after paging past the last screen
+ * of Story so the newly opened page stays at its top.
+ */
+function absorbScrollInertia(direction: number, initialSize: number) {
+  stopInertiaGuard?.();
+
+  const startedAt = performance.now();
+  let lastAt = startedAt;
+  let lastSize = initialSize;
+  let restTimer = 0;
+  let maxTimer = 0;
+
+  const stop = () => {
+    window.clearTimeout(restTimer);
+    window.clearTimeout(maxTimer);
+    window.removeEventListener('wheel', onWheel, true);
+    window.removeEventListener('touchstart', stop, true);
+    window.removeEventListener('pointerdown', stop, true);
+    window.removeEventListener('keydown', stop, true);
+    if (stopInertiaGuard === stop) stopInertiaGuard = null;
+  };
+
+  const resetRestTimer = () => {
+    window.clearTimeout(restTimer);
+    restTimer = window.setTimeout(stop, INERTIA_REST_MS);
+  };
+
+  const onWheel = (e: WheelEvent) => {
+    if (e.ctrlKey || e.deltaY === 0) return;
+    const now = performance.now();
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    const size = Math.abs(delta);
+    const dir = Math.sign(delta);
+    const gap = now - lastAt;
+    const elapsed = now - startedAt;
+
+    const reversed = dir !== 0 && dir !== direction;
+    const paused = gap > INERTIA_REST_MS;
+    const freshPush =
+      elapsed > INERTIA_MIN_MS && size > Math.max(lastSize * 1.8 + 8, 20);
+
+    if (reversed || paused || freshPush || elapsed > INERTIA_MAX_MS) {
+      stop();
+      return;
+    }
+
+    e.preventDefault();
+    lastAt = now;
+    lastSize = size;
+    resetRestTimer();
+  };
+
+  stopInertiaGuard = stop;
+  window.addEventListener('wheel', onWheel, { passive: false, capture: true });
+  window.addEventListener('touchstart', stop, { passive: true, capture: true });
+  window.addEventListener('pointerdown', stop, { passive: true, capture: true });
+  window.addEventListener('keydown', stop, { passive: true, capture: true });
+  resetRestTimer();
+  maxTimer = window.setTimeout(stop, INERTIA_MAX_MS);
+}
+
+/**
+ * Shows one screen at a time. A scroll or swipe lifts the screen along with it.
+ * Past the threshold it turns to the next screen, otherwise it settles back.
+ * On very short screens `paged` is false and the screens stack and scroll as
+ * usual.
  */
 export function usePager(
   count: number,
@@ -25,10 +102,13 @@ export function usePager(
   useEffect(() => {
     latest.current = { index, onPastEnd };
   });
-  const wheel = useRef({ last: 0, size: 0, turnedAt: -SLIDE_MS });
+  const frameRef = useRef<HTMLDivElement>(null);
 
   const goTo = useCallback(
-    (next: number) => setIndex(Math.min(count - 1, Math.max(0, next))),
+    (next: number) => {
+      frameRef.current?.style.removeProperty('--slide');
+      setIndex(Math.min(count - 1, Math.max(0, next)));
+    },
     [count],
   );
 
@@ -42,45 +122,138 @@ export function usePager(
   useEffect(() => {
     if (!paged) return;
 
-    const turn = (by: number) => {
-      const next = latest.current.index + by;
-      if (next >= count) latest.current.onPastEnd();
-      else goTo(next);
+    const busy = () => document.querySelector('dialog[open]') !== null;
+
+    /** Moves the screen with the hand. There is only a little give at the ends. */
+    const lift = (pull: number) => {
+      const frame = frameRef.current;
+      if (!frame) return;
+      const { index: at } = latest.current;
+      const atEnd = pull > 0 ? at === count - 1 : at === 0;
+      frame.dataset.lifting = '';
+      frame.style.setProperty('--lift', `${atEnd ? pull * 0.3 : pull}px`);
     };
-    const busy = () =>
-      document.querySelector('dialog[open]') !== null;
+    /** Lets go: the screen slides to rest from wherever it is. */
+    const release = () => {
+      const frame = frameRef.current;
+      if (!frame) return;
+      delete frame.dataset.lifting;
+      frame.style.removeProperty('--lift');
+    };
+    /** `speed` is in pixels per millisecond. Returns how long the turn takes. */
+    const turn = (by: number, speed = 0, fromWheel?: { size: number }) => {
+      const next = latest.current.index + by;
+      const slide = Math.round(
+        Math.max(
+          QUICKEST_MS,
+          Math.min(SLIDE_MS, (window.innerHeight * 0.6) / speed),
+        ),
+      );
+      if (next >= count) {
+        if (fromWheel) absorbScrollInertia(by, fromWheel.size);
+        latest.current.onPastEnd();
+      }
+      // The new index and the release must reach the screen together.
+      else flushSync(() => goTo(next));
+      frameRef.current?.style.setProperty('--slide', `${slide}ms`);
+      release();
+      return slide;
+    };
+
+    let pull = 0;
+    let last = 0;
+    let lastSize = 0;
+    let turnedAt = -SLIDE_MS;
+    let slide = SLIDE_MS;
+    let coasting = false;
+    let recent: { at: number; size: number }[] = [];
+    let restTimer = 0;
 
     const onWheel = (e: WheelEvent) => {
-      if (busy() || e.ctrlKey || Math.abs(e.deltaY) < 4) return;
-      const state = wheel.current;
+      if (busy() || e.ctrlKey || e.deltaY === 0) return;
+      e.preventDefault();
       const now = performance.now();
-      const size = Math.abs(e.deltaY);
-      // A new gesture follows a pause, or is clearly stronger than the fade-out.
-      const fresh = now - state.last > QUIET_MS || size > state.size * 1.6 + 8;
-      const settled = now - state.turnedAt > SLIDE_MS;
-      state.last = now;
-      state.size = size;
-      if (fresh && settled) {
-        state.turnedAt = now;
-        turn(Math.sign(e.deltaY));
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      const size = Math.abs(delta);
+      const gap = now - last;
+      const sinceTurn = now - turnedAt;
+      const earlier = recent.filter((r) => now - r.at >= 150).at(-1);
+      const stronger = size > lastSize * 1.5 + 6;
+      const steady = !!earlier && size > 10 && size >= earlier.size * 0.9;
+      last = now;
+      lastSize = size;
+      recent = [...recent.filter((r) => now - r.at < 300), { at: now, size }];
+
+      // After a turn a trackpad keeps coasting, always more weakly. Ignore that,
+      // but answer at once when the hand scrolls again or never stopped.
+      if (coasting) {
+        const handIsBack =
+          gap > REST_MS ||
+          (sinceTurn > slide / 2 && stronger) ||
+          (sinceTurn > slide && steady);
+        if (!handIsBack) return;
+        coasting = false;
+        pull = 0;
       }
+
+      pull += delta;
+      window.clearTimeout(restTimer);
+      if (Math.abs(pull) >= SCROLL_THRESHOLD) {
+        const by = Math.sign(pull);
+        pull = 0;
+        coasting = true;
+        turnedAt = now;
+        // One lone event is a click of a mouse wheel, which has no real speed.
+        const run = recent.filter((r) => now - r.at < 100);
+        const speed =
+          run.length < 2
+            ? 1.4
+            : run.reduce((sum, r) => sum + r.size, 0) / (now - run[0].at + 16);
+        slide = turn(by, speed, { size });
+        return;
+      }
+      lift(pull);
+      restTimer = window.setTimeout(() => {
+        pull = 0;
+        release();
+      }, REST_MS);
     };
 
-    let startX = 0;
-    let startY = 0;
-    let tracking = false;
+    let finger: { y: number } | null = null;
+    let trail: { y: number; at: number }[] = [];
     const onTouchStart = (e: TouchEvent) => {
-      tracking = e.touches.length === 1 && !busy();
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
+      if (finger) release();
+      const touch = e.touches[0];
+      finger = e.touches.length === 1 && !busy() ? { y: touch.clientY } : null;
+      trail = [{ y: touch.clientY, at: performance.now() }];
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!finger) return;
+      const now = performance.now();
+      const y = e.touches[0].clientY;
+      trail = [...trail.filter((p) => now - p.at < 90), { y, at: now }];
+      const dy = finger.y - y;
+      if (Math.abs(dy) > 6) lift(dy);
     };
     const onTouchEnd = (e: TouchEvent) => {
-      if (!tracking) return;
-      tracking = false;
-      const dx = startX - e.changedTouches[0].clientX;
-      const dy = startY - e.changedTouches[0].clientY;
-      const distance = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
-      if (Math.abs(distance) >= SWIPE_PX) turn(Math.sign(distance));
+      if (!finger) return;
+      const dy = finger.y - e.changedTouches[0].clientY;
+      // Speed as the finger leaves, so slowing to a stop counts as slow.
+      const from = trail[0];
+      const moved = from.y - e.changedTouches[0].clientY;
+      const speed =
+        Math.sign(moved) === Math.sign(dy)
+          ? Math.abs(moved) / Math.max(16, performance.now() - from.at)
+          : 0;
+      finger = null;
+      const far = Math.abs(dy) >= window.innerHeight * SWIPE_THRESHOLD;
+      const flick = Math.abs(dy) >= 24 && speed >= FLICK_SPEED;
+      if (far || flick) turn(Math.sign(dy), speed);
+      else release();
+    };
+    const onTouchCancel = () => {
+      finger = null;
+      release();
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -95,17 +268,22 @@ export function usePager(
       e.preventDefault();
     };
 
-    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchCancel);
     window.addEventListener('keydown', onKey);
     return () => {
+      window.clearTimeout(restTimer);
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchCancel);
       window.removeEventListener('keydown', onKey);
     };
   }, [paged, count, goTo]);
 
-  return { index, paged, goTo };
+  return { index, paged, goTo, frameRef };
 }

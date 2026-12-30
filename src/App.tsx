@@ -4,7 +4,6 @@ import { CommitteesSection } from './components/CommitteesSection';
 import { Footer } from './components/Footer';
 import { ImportantDates } from './components/ImportantDates';
 import { Navbar } from './components/Navbar';
-import { PageTurner } from './components/PageTurner';
 import { RegistrationSection } from './components/RegistrationSection';
 import { Story } from './components/Story';
 import { ThemesExplorer } from './components/ThemesExplorer';
@@ -36,7 +35,11 @@ export default function App() {
   }, [page]);
 
   return (
-    <div className="min-h-screen bg-studio text-ink">
+    <div
+      className={`flex min-h-dvh flex-col text-ink ${
+        page === 'home' ? 'bg-studio' : 'bg-[#f2f3f5]'
+      }`}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-azure focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
@@ -46,28 +49,39 @@ export default function App() {
 
       <Navbar page={page} homeScreen={screen} />
 
-      <main
-        id="main-content"
-        ref={mainRef}
-        tabIndex={-1}
-        key={page}
-        className={page === 'home' ? 'outline-none' : 'page outline-none'}
+      <div
+        className={
+          page === 'home'
+            ? 'flex flex-1 flex-col'
+            : 'flex flex-1 flex-col overflow-clip'
+        }
       >
-        {page === 'home' && <Story onScreen={setScreen} />}
-        {page === 'themes' && <ThemesExplorer />}
-        {page === 'call-for-papers' && (
-          <>
-            <CallForPapersSection />
-            <ImportantDates />
-          </>
-        )}
-        {page === 'registration' && <RegistrationSection />}
-        {page === 'committees' && <CommitteesSection />}
-        {page === 'venue' && <VenueSection />}
-        {page !== 'home' && <PageTurner page={page} />}
-      </main>
+        <main
+          id="main-content"
+          ref={mainRef}
+          tabIndex={-1}
+          key={page}
+          className={
+            page === 'home'
+              ? 'flex-1 outline-none'
+              : 'page flex flex-1 flex-col outline-none'
+          }
+        >
+          {page === 'home' && <Story onScreen={setScreen} />}
+          {page === 'themes' && <ThemesExplorer />}
+          {page === 'call-for-papers' && (
+            <>
+              <CallForPapersSection />
+              <ImportantDates />
+            </>
+          )}
+          {page === 'registration' && <RegistrationSection />}
+          {page === 'committees' && <CommitteesSection />}
+          {page === 'venue' && <VenueSection />}
+        </main>
 
-      {page !== 'home' && <Footer />}
+        {page !== 'home' && <Footer />}
+      </div>
     </div>
   );
 }

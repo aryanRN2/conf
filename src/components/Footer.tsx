@@ -3,9 +3,9 @@ import { CONFERENCE_META, NAV_ITEMS } from '../data/conference';
 
 export function Footer() {
   return (
-    <footer className="ambient-field-light border-t border-white/60 text-ink">
-      <div className="mx-auto max-w-[1440px] px-4 pt-12 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-14 sm:pb-28 lg:pb-14 lg:px-12">
-        <div className="grid gap-8 border-b border-rule pb-8 sm:gap-10 sm:pb-10 lg:grid-cols-12">
+    <footer className="bg-[#eaecef] text-ink">
+      <div className="mx-auto max-w-[1440px] px-4 pt-9 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-10 sm:pb-24 lg:px-12 lg:pb-9">
+        <div className="grid gap-6 border-b border-ink/10 pb-7 sm:gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
             <p className="font-serif text-[1.6rem] font-light text-ink sm:text-[1.75rem]">
               {CONFERENCE_META.shortTitle}
@@ -36,7 +36,7 @@ export function Footer() {
               href={CONFERENCE_META.registrationUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="liquid-glass-azure group inline-flex h-12 w-full items-center justify-center gap-4 rounded-full px-6 text-[0.9375rem] font-medium text-ink transition-all duration-200 sm:w-auto"
+              className="liquid-glass-azure group inline-flex h-11 w-full items-center justify-center gap-3 rounded-full px-6 text-[0.9375rem] font-medium text-white transition-all duration-200 sm:w-auto"
             >
               <span>Register</span>
               <ArrowRight

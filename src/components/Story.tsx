@@ -85,6 +85,7 @@ export function Story({ onScreen }: { onScreen: (index: number) => void }) {
     index: active,
     paged,
     goTo,
+    frameRef,
   } = usePager(SCENES.length, startScreen, openThemes);
 
   useEffect(() => onScreen(active), [active, onScreen]);
@@ -113,7 +114,7 @@ export function Story({ onScreen }: { onScreen: (index: number) => void }) {
 
   return (
     <section id="top" className="story bg-studio" data-paged={paged}>
-      <div className="story-frame">
+      <div ref={frameRef} className="story-frame">
         {SCENES.map((scene, i) => (
           <div
             key={scene.name}
@@ -121,6 +122,7 @@ export function Story({ onScreen }: { onScreen: (index: number) => void }) {
             id={i === 1 && !paged ? 'about' : undefined}
             className="story-scene"
             data-active={i === active}
+            data-beside={Math.abs(i - active) === 1}
             data-place={i < active ? 'before' : i > active ? 'after' : 'here'}
           >
             {scene.image && (
@@ -196,7 +198,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
               href={CONFERENCE_META.registrationUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="liquid-glass-azure group flex h-14 w-full shrink-0 items-center justify-between rounded-full px-6 text-[0.9375rem] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-[216px]"
+              className="liquid-glass-azure group flex h-12 w-full shrink-0 items-center justify-between gap-4 rounded-full px-6 text-[0.9375rem] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-[192px]"
             >
               Register
               <ArrowRight
@@ -256,7 +258,7 @@ function Dates() {
         </div>
         <a
           href="#themes"
-          className="liquid-glass-azure group mt-6 flex h-14 w-full items-center justify-between gap-6 rounded-full px-6 text-[0.9375rem] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:mt-8 sm:w-fit"
+          className="liquid-glass-azure group mt-6 flex h-12 w-full items-center justify-between gap-3.5 rounded-full px-6 text-[0.9375rem] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:mt-8 sm:w-fit"
         >
           Explore the five themes
           <ArrowRight

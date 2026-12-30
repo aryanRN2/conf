@@ -38,11 +38,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-padding-top: 5.5rem;
+    overscroll-behavior-y: none;
     color-scheme: light;
   }
 
   body {
     overflow-x: clip;
+    overscroll-behavior-y: none;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -202,32 +204,26 @@
 }
 
 .liquid-glass-azure {
-  background: linear-gradient(
-    155deg,
-    rgba(28, 166, 255, 0.92) 0%,
-    rgba(0, 136, 240, 0.88) 100%
-  );
-  -webkit-backdrop-filter: blur(18px) saturate(1.85);
-  backdrop-filter: blur(18px) saturate(1.85);
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.58),
-    inset 0 -1px 0 rgba(0, 68, 140, 0.18),
-    0 8px 26px rgba(0, 148, 255, 0.22),
-    0 2px 6px rgba(0, 100, 200, 0.12);
+  background: #0071e3;
+  color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgba(17, 19, 20, 0.08);
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 120ms ease;
 }
 
 .liquid-glass-azure:hover {
-  background: linear-gradient(
-    155deg,
-    rgba(42, 174, 255, 0.96) 0%,
-    rgba(0, 126, 224, 0.94) 100%
-  );
+  background: #0066cc;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.68),
-    inset 0 -1px 0 rgba(0, 68, 140, 0.22),
-    0 12px 30px rgba(0, 148, 255, 0.3),
-    0 3px 8px rgba(0, 100, 200, 0.14);
+    0 1px 2px rgba(17, 19, 20, 0.08),
+    0 6px 16px rgba(0, 113, 227, 0.22);
+}
+
+.liquid-glass-azure:active {
+  background: #005bb5;
+  transform: scale(0.985);
 }
 
 /* Used with .liquid-glass where page content scrolls behind text */
@@ -485,7 +481,8 @@ body:has(input:focus) .mobile-tab-bar {
   .liquid-glass-azure,
   .liquid-glass-azure:hover {
     border-color: transparent;
-    background: #2ba2ff;
+    background: #0071e3;
+    color: #ffffff;
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -656,29 +653,115 @@ html:has(.story[data-paged='true']) {
   touch-action: pinch-zoom;
 }
 
-/* The old screen leaves upwards while the next one follows it in. The outgoing
-   screen is hidden only once the slide is over. */
+/* Screens sit one above the other. --lift is how far the hand has pulled them.
+   On release they slide the rest of the way, and the one that left is hidden. */
 .story[data-paged='true'] .story-scene {
+  --place: 0;
   position: absolute;
   inset: 0;
   visibility: hidden;
   background: var(--color-studio);
+  transform: translate3d(0, calc(var(--place) * 100% - var(--lift, 0px)), 0);
   transition:
-    transform 700ms cubic-bezier(0.65, 0, 0.2, 1),
-    visibility 0s linear 700ms;
+    transform var(--slide, 420ms) cubic-bezier(0.2, 0.8, 0.25, 1),
+    visibility 0s linear var(--slide, 420ms);
 }
 
 .story[data-paged='true'] .story-scene[data-place='before'] {
-  transform: translateY(-100%);
+  --place: -1;
 }
 
 .story[data-paged='true'] .story-scene[data-place='after'] {
-  transform: translateY(100%);
+  --place: 1;
 }
 
 .story[data-paged='true'] .story-scene[data-active='true'] {
   visibility: visible;
   transition-delay: 0s;
+}
+
+.story[data-paged='true'] .story-frame[data-lifting] .story-scene {
+  transition: none;
+}
+
+.story[data-paged='true']
+  .story-frame[data-lifting]
+  .story-scene[data-beside='true'] {
+  visibility: visible;
+}
+
+/* Seamless, pill-free top bar with a soft edge-less frost only while content passes beneath it */
+@media (min-width: 1024px) {
+  .site-header {
+    background: transparent;
+  }
+
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -18px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(225, 225, 225, 0.88) 0%,
+      rgba(225, 225, 225, 0.6) 62%,
+      rgba(225, 225, 225, 0) 100%
+    );
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+    transition: opacity 240ms ease;
+  }
+
+  .site-header[data-scrolled='true']::before,
+  body:has(.story-frame[data-lifting]) .site-header::before {
+    opacity: 1;
+  }
+
+  .nav-underline {
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 160ms ease;
+    will-change: transform, width, opacity;
+  }
+
+  .nav-underline[data-snap='true'] {
+    transition: opacity 160ms ease;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .nav-underline {
+    transition: opacity 150ms ease;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-transparency: reduce),
+  (min-width: 1024px) and (prefers-contrast: more) {
+  .site-header[data-scrolled='true']::before,
+  body:has(.story-frame[data-lifting]) .site-header::before {
+    background: var(--color-studio);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .story[data-paged='true'] .story-frame::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: calc(env(safe-area-inset-top) + 5rem);
+    background: linear-gradient(var(--color-studio) 78%, transparent);
+    pointer-events: none;
+  }
 }
 
 .abstract-link {
@@ -693,7 +776,7 @@ html:has(.story[data-paged='true']) {
 }
 
 .page {
-  animation: page-in 600ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  animation: page-in 420ms cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -747,6 +830,16 @@ html:has(.story[data-paged='true']) {
 }
 .story-plain > div {
   padding-right: 2.75rem;
+}
+
+/* Sub-pages fill the viewport cleanly and match the footer behind the root canvas */
+html:has(.page),
+body:has(.page) {
+  background-color: #eaecef;
+}
+
+.page > section:only-child {
+  flex: 1;
 }
 
 /* Pages other than home start below the fixed bar */
@@ -884,7 +977,7 @@ html:has(.story[data-paged='true']) {
 
 @media (max-width: 639px) {
   .page > section:first-child {
-    padding-top: 5.75rem;
+    padding-top: calc(env(safe-area-inset-top) + 5.75rem);
   }
 
   main .story .story-title {
@@ -971,11 +1064,15 @@ html:has(.story[data-paged='true']) {
   }
 }
 
-/* Stacked version on very short phones */
+/* Stacked version on very short phones and landscape phones */
 @media (max-width: 1023px) and (max-height: 659px) {
   .story-text {
     min-height: 0;
     padding: 1.5rem 1rem 2.5rem;
+  }
+
+  .story[data-paged='false'] .story-text.story-plain {
+    padding-bottom: calc(60px + 2rem + env(safe-area-inset-bottom));
   }
 
   .story-image img,
@@ -986,8 +1083,9 @@ html:has(.story[data-paged='true']) {
 
   .story-welcome {
     min-height: 0;
-    gap: 2rem;
-    padding-bottom: 2.5rem;
+    gap: 1.25rem;
+    padding-top: calc(env(safe-area-inset-top) + 4.5rem);
+    padding-bottom: calc(60px + 1.5rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -1009,16 +1107,5 @@ html:has(.story[data-paged='true']) {
 @media (max-width: 1023px) {
   html {
     scroll-padding-top: 1rem;
-  }
-
-  .nav-capsule {
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .nav-capsule::before {
-    display: none;
   }
 }

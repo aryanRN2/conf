@@ -142,9 +142,9 @@ export function Hero() {
                   href={CONFERENCE_META.registrationUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="liquid-glass-azure group flex h-14 w-full items-center rounded-full px-6 text-ink transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-[216px]"
+                  className="liquid-glass-azure group flex h-12 w-full items-center rounded-full px-6 text-white transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-[192px]"
                 >
-                  <span className="flex w-full items-center justify-between text-[0.9375rem] font-medium text-ink">
+                  <span className="flex w-full items-center justify-between text-[0.9375rem] font-medium text-white">
                     <span>Register</span>
                     <ArrowRight
                       className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"

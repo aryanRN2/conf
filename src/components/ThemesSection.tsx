@@ -88,7 +88,7 @@ export function ThemesSection() {
                       aria-hidden="true"
                       className={`flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 sm:h-9 sm:w-9 ${
                         isOpen
-                          ? 'liquid-glass-azure text-ink'
+                          ? 'liquid-glass-azure text-white'
                           : 'liquid-glass-pill text-ink group-hover:text-azure'
                       }`}
                     >
