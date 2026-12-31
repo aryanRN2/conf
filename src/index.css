@@ -986,10 +986,6 @@ body:has(.page) {
     display: none;
   }
 
-  .story-marquee {
-    display: none;
-  }
-
   .story[data-paged='true'] .story-dots {
     top: auto;
     right: auto;
@@ -998,6 +994,7 @@ body:has(.page) {
     flex-direction: row;
     translate: -50% 0;
     background: none;
+    transition: bottom 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -1186,29 +1183,14 @@ body:has(.page) {
         no-repeat;
   }
 
-  /* Logos drawn for white paper, only inside the dark Welcome hero */
+  /* Header emblem drawn for white paper, only inside the dark Welcome hero */
   body:has(.story-scene[data-active='true'] .story-welcome)
     .site-header
     img[alt='Banaras Hindu University'],
   body:has(.story[data-paged='false'])
     .site-header:not([data-scrolled='true'])
-    img[alt='Banaras Hindu University'],
-  .story-marquee img[alt='Banaras Hindu University'] {
+    img[alt='Banaras Hindu University'] {
     filter: brightness(1.25);
-  }
-
-  .story-marquee img[alt='IUCN'] {
-    padding: 0.25rem;
-    border-radius: 0.5rem;
-    background: #ffffff;
-  }
-
-  .story-marquee span[class*='text-[#A8621E]'] {
-    color: #f0b471;
-  }
-
-  .story-marquee span[class*='text-[#C86B1D]'] {
-    color: #f2a357;
   }
 
   .story-welcome.story-welcome-earth {
@@ -1255,14 +1237,6 @@ body:has(.page) {
       transparent
     );
   }
-
-  .story-marquee [aria-hidden='true'].absolute {
-    background: linear-gradient(
-      transparent,
-      rgb(3 4 6 / 0.55) 48%,
-      rgb(3 4 6 / 0.88)
-    ) !important;
-  }
 }
 
 @media screen and (min-width: 1024px) and (max-height: 780px) {
@@ -1302,6 +1276,23 @@ body:has(.page) {
     background: none !important;
   }
 
+  body:has(
+      .story[data-paged='true'] .story-scene[data-active='true'] .story-welcome
+    )
+    .story-dots {
+    bottom: calc(116px + env(safe-area-inset-bottom));
+  }
+
+  /* Tablet portrait (640–1023px): slightly taller marquee crests need extra dot clearance */
+  @media (min-width: 640px) {
+    body:has(
+        .story[data-paged='true'] .story-scene[data-active='true'] .story-welcome
+      )
+      .story-dots {
+      bottom: calc(132px + env(safe-area-inset-bottom));
+    }
+  }
+
   /* Phones and tablets: deep obsidian void above, glowing Earth rising cleanly from bottom */
   .story-scene:has(.story-welcome),
   .story[data-paged='true'] .story-scene:has(.story-welcome) {
@@ -1319,14 +1310,14 @@ body:has(.page) {
 
   .story-welcome.story-welcome-earth {
     padding-top: calc(env(safe-area-inset-top) + 5.75rem);
-    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+    padding-bottom: calc(61px + env(safe-area-inset-bottom));
   }
 }
 
 @media screen and (max-width: 1023px) and (max-height: 659px) {
   .story-welcome.story-welcome-earth {
     padding-top: calc(env(safe-area-inset-top) + 4.25rem);
-    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    padding-bottom: calc(61px + env(safe-area-inset-bottom));
   }
 
   .story-scene:has(.story-welcome),
@@ -1390,10 +1381,23 @@ body:has(.page) {
 /* Phone landscape (e.g. 667×375, 844×390): keep headline, countdown, CTA, and deadline cleanly above tab bar */
 @media screen and (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
   .story[data-paged='false'] .story-welcome.story-welcome-earth {
-    padding-top: calc(env(safe-area-inset-top) + 3.6rem);
-    padding-bottom: calc(52px + 0.9rem + env(safe-area-inset-bottom));
+    gap: 0.75rem;
+    padding-top: calc(env(safe-area-inset-top) + 3.5rem);
+    padding-bottom: calc(53px + env(safe-area-inset-bottom));
     min-height: 100svh;
-    justify-content: center;
+    justify-content: flex-start;
+  }
+
+  .story[data-paged='false'] .story-welcome.story-welcome-earth .story-marquee {
+    margin-top: 3.5rem;
+  }
+
+  .story[data-paged='false']
+    .story-welcome.story-welcome-earth
+    .story-marquee
+    > div {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
   }
 
   .story-welcome-kicker {
@@ -1438,17 +1442,18 @@ body:has(.page) {
   }
 }
 
-/* Small phones: leave room under the text for the Earth */
+/* Small phones: dock partner marquee cleanly above tab bar without giant empty gap */
 @media screen and (max-width: 639px) {
   .story[data-paged='false'] .story-welcome.story-welcome-earth {
-    padding-bottom: 13rem;
+    padding-bottom: calc(61px + env(safe-area-inset-bottom));
   }
 }
 
 @media screen and (max-width: 359px) and (max-height: 659px) {
   .story[data-paged='false'] .story-welcome.story-welcome-earth {
     min-height: 100svh;
-    padding-bottom: calc(60px + 2.25rem + env(safe-area-inset-bottom));
+    gap: 0.75rem;
+    padding-bottom: calc(61px + env(safe-area-inset-bottom));
   }
 
   .story-welcome-deadline {

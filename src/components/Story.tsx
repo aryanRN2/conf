@@ -232,7 +232,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
       {/* Bottom edge: feathered partner marquee only, leaving Earth completely open */}
       <div className="mt-auto w-full">
         <div className="story-marquee">
-          <PartnerMarquee />
+          <PartnerMarquee dark />
         </div>
       </div>
 
