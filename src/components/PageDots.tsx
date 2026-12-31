@@ -20,7 +20,7 @@ export function PageDots({ page }: { page: PageId }) {
             aria-label={item.label}
             aria-current={active ? 'page' : undefined}
             title={item.label}
-            className="group flex h-9 w-8 cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-azure"
+            className="group flex h-9 w-8 cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-azure pointer-coarse:h-11 pointer-coarse:w-11"
           >
             <span
               className={`block w-[3px] rounded-full transition-all duration-300 ${

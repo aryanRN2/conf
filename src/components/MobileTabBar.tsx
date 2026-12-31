@@ -28,7 +28,7 @@ export function MobileTabBar({
   return (
     <nav
       aria-label="Pages"
-      className={`mobile-tab-bar no-print fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-lg transition-colors duration-300 lg:hidden ${
+      className={`mobile-tab-bar no-print fixed inset-x-0 bottom-0 z-30 border-t pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur-lg transition-colors duration-300 lg:hidden ${
         dark
           ? 'border-white/12 bg-[#070b12]/86'
           : 'border-rule-strong bg-white/95'
@@ -42,7 +42,7 @@ export function MobileTabBar({
               <a
                 href={id === 'home' ? '#top' : `#${id}`}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex h-[60px] flex-col items-center justify-center gap-1 text-[0.75rem] leading-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-azure ${
+                className={`flex h-[60px] flex-col items-center justify-center gap-1 text-[0.75rem] leading-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-azure [@media(max-height:500px)_and_(orientation:landscape)]:h-[52px] [@media(max-height:500px)_and_(orientation:landscape)]:gap-0.5 [@media(max-height:500px)_and_(orientation:landscape)]:text-[0.6875rem] ${
                   dark
                     ? isActive
                       ? 'font-semibold text-[#66b8ff]'

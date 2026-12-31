@@ -160,7 +160,7 @@ export function ThemesExplorer() {
               )}
             </div>
 
-            <div className="mt-1.5 flex min-h-6 flex-wrap items-center gap-x-1 gap-y-0.5 text-[0.8125rem] text-ink-muted sm:mt-2 sm:gap-x-2.5 sm:text-[0.78125rem]">
+            <div className="mt-1.5 flex min-h-6 items-center gap-x-2 text-[0.8125rem] text-ink-muted max-sm:scrollbar-none max-sm:-mx-4 max-sm:flex-nowrap max-sm:gap-x-3 max-sm:overflow-x-auto max-sm:px-4 sm:mt-2 sm:flex-wrap sm:gap-x-2.5 sm:gap-y-0.5 sm:text-[0.78125rem]">
               {term ? (
                 <span role="status" className="py-1.5 text-ink-secondary sm:py-0">
                   {total
@@ -173,7 +173,7 @@ export function ThemesExplorer() {
                     key={s}
                     type="button"
                     onClick={() => search(s)}
-                    className="inline-flex min-h-11 cursor-pointer items-center px-1.5 text-ink-muted transition-colors hover:text-[#0071e3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] sm:min-h-0 sm:px-0 pointer-coarse:min-h-11 pointer-coarse:px-1.5"
+                    className="inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap px-1.5 text-ink-muted transition-colors hover:text-[#0071e3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] sm:min-h-0 sm:px-0 pointer-coarse:min-h-11 pointer-coarse:px-1.5"
                   >
                     {s}
                   </button>

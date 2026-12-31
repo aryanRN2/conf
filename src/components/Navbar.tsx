@@ -72,7 +72,7 @@ export function Navbar({
       <header
         data-scrolled={scrolled ? 'true' : undefined}
         data-dark={isDark ? 'true' : undefined}
-        className="site-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-colors duration-300 lg:fixed"
+        className="site-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] transition-colors duration-300 lg:fixed"
       >
         <div className="flex h-16 max-w-[1440px] mx-auto items-center justify-between gap-3 px-4 sm:gap-6 sm:px-8 lg:h-[72px] lg:px-12">
           {/* Left: brand aligned flush with the page grid */}
@@ -131,7 +131,7 @@ export function Navbar({
                   }}
                   href={`#${item.id}`}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative py-2 text-[0.875rem] tracking-[-0.005em] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-azure ${
+                  className={`relative py-2 text-[0.875rem] tracking-[-0.005em] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-azure pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center ${
                     isDark
                       ? isActive
                         ? 'font-medium text-white'

@@ -50,13 +50,23 @@ export function VenueSection() {
                 </a>
               </div>
 
-              <div className="mt-5 overflow-hidden rounded-xl border border-ink/10 bg-[#eef0f2]">
+              <div className="relative mt-5 overflow-hidden rounded-xl border border-ink/10 bg-[#eef0f2]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-4 text-center text-[0.8125rem] text-ink-muted"
+                >
+                  <MapPin
+                    className="h-4 w-4 text-[#0071e3]/70"
+                    strokeWidth={1.75}
+                  />
+                  <span>Banaras Hindu University · {CONFERENCE_META.coordinates}</span>
+                </div>
                 <iframe
                   title="Map showing Department of Geography, Banaras Hindu University, Varanasi"
                   src="https://www.openstreetmap.org/export/embed.html?bbox=82.9810%2C25.2595%2C83.0040%2C25.2760&layer=mapnik&marker=25.2677%2C82.9913"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  className="block h-60 w-full border-0 sm:h-64 lg:h-[260px]"
+                  className="relative z-[1] block h-60 w-full border-0 sm:h-64 lg:h-[260px]"
                 />
               </div>
             </div>

@@ -126,6 +126,11 @@ export function usePager(
     if (!paged) return;
 
     const busy = () => document.querySelector('dialog[open]') !== null;
+    const isForeignTouch = (target: EventTarget | null) =>
+      target instanceof Element &&
+      Boolean(
+        target.closest('dialog, iframe, [data-native-scroll], .mobile-tab-bar'),
+      );
 
     /** Moves the screen with the hand. There is only a little give at the ends. */
     const lift = (pull: number) => {
@@ -222,33 +227,67 @@ export function usePager(
       }, REST_MS);
     };
 
-    let finger: { y: number } | null = null;
+    let finger: { x: number; y: number; axis: 'none' | 'x' | 'y' } | null =
+      null;
     let trail: { y: number; at: number }[] = [];
     const onTouchStart = (e: TouchEvent) => {
-      if (finger) release();
+      if (finger) {
+        finger = null;
+        release();
+      }
+      if (e.touches.length !== 1 || busy() || isForeignTouch(e.target)) {
+        finger = null;
+        return;
+      }
       const touch = e.touches[0];
-      finger = e.touches.length === 1 && !busy() ? { y: touch.clientY } : null;
+      finger = { x: touch.clientX, y: touch.clientY, axis: 'none' };
       trail = [{ y: touch.clientY, at: performance.now() }];
     };
     const onTouchMove = (e: TouchEvent) => {
       if (!finger) return;
+      if (e.touches.length !== 1) {
+        finger = null;
+        release();
+        return;
+      }
       const now = performance.now();
+      const x = e.touches[0].clientX;
       const y = e.touches[0].clientY;
-      trail = [...trail.filter((p) => now - p.at < 90), { y, at: now }];
+      const dx = finger.x - x;
       const dy = finger.y - y;
+
+      // Lock axis once movement is unambiguous so horizontal/diagonal swipes never turn screens.
+      if (finger.axis === 'none') {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dy) <= Math.abs(dx) * 1.2) {
+          finger.axis = 'x';
+          release();
+          return;
+        }
+        finger.axis = 'y';
+      }
+      if (finger.axis !== 'y') return;
+
+      trail = [...trail.filter((p) => now - p.at < 90), { y, at: now }];
       if (Math.abs(dy) > 6) lift(dy);
     };
     const onTouchEnd = (e: TouchEvent) => {
       if (!finger) return;
-      const dy = finger.y - e.changedTouches[0].clientY;
+      const { y: startY, axis } = finger;
+      finger = null;
+      if (axis !== 'y') {
+        release();
+        return;
+      }
+      const endY = e.changedTouches[0].clientY;
+      const dy = startY - endY;
       // Speed as the finger leaves, so slowing to a stop counts as slow.
       const from = trail[0];
-      const moved = from.y - e.changedTouches[0].clientY;
+      const moved = from.y - endY;
       const speed =
         Math.sign(moved) === Math.sign(dy)
           ? Math.abs(moved) / Math.max(16, performance.now() - from.at)
           : 0;
-      finger = null;
       const far = Math.abs(dy) >= window.innerHeight * SWIPE_THRESHOLD;
       const flick = Math.abs(dy) >= 24 && speed >= FLICK_SPEED;
       if (far || flick) turn(Math.sign(dy), speed);

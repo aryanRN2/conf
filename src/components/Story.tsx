@@ -172,19 +172,19 @@ function Welcome({ onNext }: { onNext: () => void }) {
   return (
     <div className="story-welcome story-welcome-earth">
       <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center px-4 text-center sm:px-8 lg:px-12">
-        <p className="text-[0.875rem] text-white/80 sm:text-[0.9375rem]">
+        <p className="story-welcome-kicker text-[0.875rem] text-white/80 sm:text-[0.9375rem]">
           National Conference · Banaras Hindu University
         </p>
 
-        <h1 className="mt-2 font-serif text-[clamp(2.1rem,9.4vw,2.75rem)] leading-[1.05] font-light tracking-[-0.03em] text-white sm:mt-2.5 sm:text-[clamp(2.75rem,5vw,4.25rem)]">
+        <h1 className="story-welcome-title mt-2 font-serif text-[clamp(1.85rem,9vw,2.75rem)] leading-[1.05] font-light tracking-[-0.03em] text-white sm:mt-2.5 sm:text-[clamp(2.75rem,5vw,4.25rem)]">
           {CONFERENCE_META.shortTitle}
         </h1>
 
-        <p className="mt-3 max-w-[36ch] text-[1rem] leading-[1.45] text-balance text-white/92 sm:max-w-none sm:text-[clamp(1rem,1.45vw,1.25rem)]">
+        <p className="story-welcome-full mt-3 max-w-[36ch] text-[1rem] leading-[1.45] text-balance text-white/92 sm:max-w-none sm:text-[clamp(1rem,1.45vw,1.25rem)]">
           {CONFERENCE_META.fullTitle}
         </p>
 
-        <p className="mt-2 text-[0.875rem] leading-[1.5] text-white/72 sm:text-[0.9375rem]">
+        <p className="story-welcome-meta mt-2 text-[0.875rem] leading-[1.5] text-white/72 sm:text-[0.9375rem]">
           {CONFERENCE_META.dates} · Varanasi
           <span aria-hidden="true" className="hidden sm:inline">
             {' · '}
@@ -193,11 +193,11 @@ function Welcome({ onNext }: { onNext: () => void }) {
           {CONFERENCE_META.organizer}
         </p>
 
-        <div className="mt-5 sm:mt-6">
+        <div className="story-welcome-cd mt-5 sm:mt-6">
           <Countdown dark compact />
         </div>
 
-        <div className="mt-5 flex w-full max-w-[300px] justify-center sm:mt-6 sm:w-auto sm:max-w-none">
+        <div className="story-welcome-cta mt-5 flex w-full max-w-[300px] justify-center sm:mt-6 sm:w-auto sm:max-w-none">
           <a
             href={CONFERENCE_META.registrationUrl}
             target="_blank"
@@ -215,7 +215,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
 
         {deadline && (
           <p
-            className="mt-3 text-[0.8125rem] text-white/80 sm:text-[0.875rem]"
+            className="story-welcome-deadline mt-3 text-[0.8125rem] text-white/80 sm:text-[0.875rem]"
             style={{ textShadow: '0 1px 14px rgba(3,4,6,0.9)' }}
           >
             {deadline.item.isAbstract

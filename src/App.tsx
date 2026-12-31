@@ -37,6 +37,23 @@ export default function App() {
     else mainRef.current?.focus({ preventScroll: true });
   }, [page]);
 
+  // Match mobile browser status/address bar tint to the visible page surface.
+  useEffect(() => {
+    const themeColor =
+      page === 'home'
+        ? screen === 0
+          ? '#030406'
+          : '#E1E1E1'
+        : '#F2F3F5';
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'theme-color');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', themeColor);
+  }, [page, screen]);
+
   return (
     <div
       className={`flex min-h-dvh flex-col text-ink ${

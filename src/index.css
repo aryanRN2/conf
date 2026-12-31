@@ -1035,9 +1035,8 @@ body:has(.page) {
 
   .story-stats {
     display: grid;
-    grid-template-columns: repeat(3, auto);
-    gap: 0.6rem 1rem;
-    justify-content: space-between;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 1.25rem;
     margin-top: 0.4rem;
     padding-top: 0.75rem;
   }
@@ -1056,6 +1055,12 @@ body:has(.page) {
 @media (max-width: 1023px) and (max-height: 760px) {
   .story-text:not(.story-plain) {
     padding-top: 33svh;
+  }
+
+  .story-image:not([data-frame='drawing']) img {
+    top: 6%;
+    -webkit-mask-image: linear-gradient(180deg, #000 18%, transparent 38%);
+    mask-image: linear-gradient(180deg, #000 18%, transparent 38%);
   }
 
   .story-image[data-frame='drawing'] img {
@@ -1141,6 +1146,11 @@ body:has(.page) {
    screen only. All other scenes (including Important dates) and all sub-pages
    keep the deployed light studio/gallery theme. Printing keeps light mode. */
 @media screen {
+  body:has(.story-scene[data-active='true'] .story-welcome),
+  html:has(.story-scene[data-active='true'] .story-welcome) {
+    background-color: #030406;
+  }
+
   .story-scene:has(.story-welcome),
   body:has(
       .story[data-paged='true'] .story-scene[data-active='true'] .story-welcome
@@ -1219,6 +1229,13 @@ body:has(.page) {
     backdrop-filter: blur(12px);
     font-size: 0.8125rem;
     letter-spacing: 0.04em;
+  }
+
+  @media (pointer: coarse) {
+    .story[data-paged='true'] .story-welcome .story-hint {
+      min-height: 2.75rem;
+      padding-inline: 1.1rem;
+    }
   }
 
   .story[data-paged='true'] .story-welcome .story-hint:hover {
@@ -1326,9 +1343,115 @@ body:has(.page) {
   }
 }
 
+/* Very narrow short phones (e.g. 320×568): keep title on one line and deadline above tab bar */
+@media screen and (max-width: 359px) and (max-height: 659px) {
+  .story-welcome.story-welcome-earth {
+    padding-top: calc(env(safe-area-inset-top) + 4rem);
+    padding-bottom: calc(60px + 1.5rem + env(safe-area-inset-bottom));
+  }
+
+  .story-welcome-kicker {
+    font-size: 0.78rem;
+  }
+
+  .story-welcome-title {
+    margin-top: 0.3rem;
+    font-size: 1.75rem;
+    white-space: nowrap;
+  }
+
+  .story-welcome-full {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.38;
+  }
+
+  .story-welcome-meta {
+    margin-top: 0.45rem;
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .story-welcome-cd {
+    margin-top: 0.8rem;
+  }
+
+  .story-welcome-cta {
+    margin-top: 0.85rem;
+  }
+
+  .story-welcome-deadline {
+    margin-top: 0.55rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+}
+
+/* Phone landscape (e.g. 667×375, 844×390): keep headline, countdown, CTA, and deadline cleanly above tab bar */
+@media screen and (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  .story[data-paged='false'] .story-welcome.story-welcome-earth {
+    padding-top: calc(env(safe-area-inset-top) + 3.6rem);
+    padding-bottom: calc(52px + 0.9rem + env(safe-area-inset-bottom));
+    min-height: 100svh;
+    justify-content: center;
+  }
+
+  .story-welcome-kicker {
+    font-size: 0.75rem;
+  }
+
+  .story-welcome-title {
+    margin-top: 0.15rem;
+    font-size: 1.9rem;
+  }
+
+  .story-welcome-full {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .story-welcome-meta {
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+  }
+
+  .story-welcome-cd {
+    margin-top: 0.5rem;
+  }
+
+  .story-welcome-cta {
+    margin-top: 0.55rem;
+  }
+
+  .story-welcome-cta a {
+    height: 2.5rem;
+  }
+
+  .story-welcome-deadline {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .page > :last-child {
+    padding-bottom: calc(52px + 2rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Small phones: leave room under the text for the Earth */
 @media screen and (max-width: 639px) {
   .story[data-paged='false'] .story-welcome.story-welcome-earth {
     padding-bottom: 13rem;
+  }
+}
+
+@media screen and (max-width: 359px) and (max-height: 659px) {
+  .story[data-paged='false'] .story-welcome.story-welcome-earth {
+    min-height: 100svh;
+    padding-bottom: calc(60px + 2.25rem + env(safe-area-inset-bottom));
+  }
+
+  .story-welcome-deadline {
+    margin-top: 0.45rem;
   }
 }
