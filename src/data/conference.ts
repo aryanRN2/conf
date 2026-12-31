@@ -44,6 +44,10 @@ export interface ContactPerson {
   phoneHref: string;
 }
 
+// Direct Google Form (the brochure's surl.li/swygrk shortener triggers a Cloudflare interstitial).
+const REGISTRATION_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLScAtidPinQ57ZfcpyFk0xQ8sXGTyol_rZBTEQLLve59DF2Cew/viewform';
+
 export const CONFERENCE_META = {
   shortTitle: 'GeoIntelligence 2027',
   kicker: 'National Conference on',
@@ -60,10 +64,9 @@ export const CONFERENCE_META = {
   university: 'Banaras Hindu University, Varanasi',
   location: 'Varanasi, U.P., Bharat',
   coordinates: '25.2677° N, 82.9913° E',
-  registrationUrl: 'https://surl.li/swygrk',
-  // Google Form for abstracts. It asks for a Google sign-in.
-  abstractUrl:
-    'https://docs.google.com/forms/d/e/1FAIpQLScAtidPinQ57ZfcpyFk0xQ8sXGTyol_rZBTEQLLve59DF2Cew/viewform',
+  registrationUrl: REGISTRATION_FORM_URL,
+  // Same Google Form is used for abstracts and registration (asks for Google sign-in).
+  abstractUrl: REGISTRATION_FORM_URL,
   mapUrl: 'https://maps.app.goo.gl/kMrbzm4uZHzbWBzf9',
   email: 'geointel2027@gmail.com',
   // Official UPI payment QR from the conference brochure, stored in public/.

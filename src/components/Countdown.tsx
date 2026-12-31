@@ -13,11 +13,14 @@ function useNow() {
   useEffect(() => {
     let id: number;
     const schedule = () => {
-      id = window.setTimeout(() => {
-        const t = Date.now();
-        setNow(t);
-        if (t < END) schedule();
-      }, 1000 - (Date.now() % 1000));
+      id = window.setTimeout(
+        () => {
+          const t = Date.now();
+          setNow(t);
+          if (t < END) schedule();
+        },
+        1000 - (Date.now() % 1000),
+      );
     };
     schedule();
     return () => window.clearTimeout(id);
@@ -26,11 +29,19 @@ function useNow() {
   return now;
 }
 
-export function Countdown() {
+export function Countdown({
+  dark = false,
+  compact = false,
+}: {
+  dark?: boolean;
+  compact?: boolean;
+}) {
   const now = useNow();
   if (now >= START) {
     return (
-      <p className="text-[1rem] font-medium text-ink">
+      <p
+        className={`text-[0.9375rem] font-medium ${dark ? 'text-white/90' : 'text-ink'}`}
+      >
         {now < END
           ? 'The conference is under way'
           : 'The conference has concluded'}
@@ -48,21 +59,64 @@ export function Countdown() {
     { label: 'Seconds', value: pad(left % 60) },
   ];
 
+  if (compact) {
+    return (
+      <div
+        role="timer"
+        aria-label={`Conference begins in ${days} ${days === 1 ? 'day' : 'days'}`}
+        className="inline-flex items-center justify-center gap-2 sm:gap-6"
+      >
+        {units.map((unit, idx) => (
+          <div key={unit.label} className="flex items-center gap-2 sm:gap-6">
+            <div className="flex min-w-[3.25rem] flex-col items-center">
+              <span className="font-sans text-[1.5rem] leading-none font-light tracking-[-0.02em] tabular-nums text-white sm:text-[1.75rem]">
+                {unit.value}
+              </span>
+              <span className="mt-1.5 text-[0.75rem] text-white/72 sm:text-[0.8125rem]">
+                {unit.label}
+              </span>
+            </div>
+            {idx < units.length - 1 && (
+              <span
+                aria-hidden="true"
+                className="h-5 w-px bg-white/15 sm:h-6"
+              />
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div
       role="timer"
       aria-label={`Conference begins in ${days} ${days === 1 ? 'day' : 'days'}`}
     >
-      <p aria-hidden="true" className="text-[0.9375rem] text-ink-secondary">
+      <p
+        aria-hidden="true"
+        className={`text-[0.9375rem] ${dark ? 'text-white/70' : 'text-ink-secondary'}`}
+      >
         Conference begins in
       </p>
-      <div aria-hidden="true" className="mt-1.5 flex justify-between gap-3 sm:mt-2 sm:justify-start sm:gap-9">
+      <div
+        aria-hidden="true"
+        className="mt-1.5 flex justify-between gap-3 sm:mt-2 sm:justify-start sm:gap-9"
+      >
         {units.map((unit) => (
           <div key={unit.label} className="min-w-[3.25rem]">
-            <span className="block font-serif text-[2.35rem] leading-[1.05] font-light tracking-[-0.03em] tabular-nums text-ink sm:text-[2.6rem]">
+            <span
+              className={`block font-serif text-[2.35rem] leading-[1.05] font-light tracking-[-0.03em] tabular-nums sm:text-[2.6rem] ${
+                dark ? 'text-white' : 'text-ink'
+              }`}
+            >
               {unit.value}
             </span>
-            <span className="mt-1 block text-[0.8125rem] text-ink-secondary">
+            <span
+              className={`mt-1 block text-[0.8125rem] ${
+                dark ? 'text-white/70' : 'text-ink-secondary'
+              }`}
+            >
               {unit.label}
             </span>
           </div>

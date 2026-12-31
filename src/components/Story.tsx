@@ -5,6 +5,7 @@ import gate from '../assets/scene-bhu.webp';
 import sensors from '../assets/scene-sensors.webp';
 import terrain from '../assets/scene-terrain.webp';
 import { ABOUT_CONTENT, CONFERENCE_META } from '../data/conference';
+import { consumeHomeLastScreen } from '../pages';
 import { usePager } from '../usePager';
 import { Countdown } from './Countdown';
 import { DatesList, getNextDeadline } from './ImportantDates';
@@ -26,12 +27,8 @@ interface Scene {
 const [departmentIntro, ...departmentMore] = ABOUT_CONTENT.department;
 
 const SCENES: readonly Scene[] = [
-  {
-    name: 'Welcome',
-    image: instrument,
-    alt: 'Dual-aperture remote sensing instrument',
-    frame: 'photo',
-  },
+  // Its picture, and the one behind the dates, is set in index.css (Space).
+  { name: 'Welcome' },
   {
     name: 'About the Conference',
     image: sensors,
@@ -77,7 +74,10 @@ const openThemes = () => {
   window.location.hash = '#themes';
 };
 
-const startScreen = () => (window.location.hash === '#about' ? 1 : 0);
+const startScreen = () => {
+  if (consumeHomeLastScreen()) return SCENES.length - 1;
+  return window.location.hash === '#about' ? 1 : 0;
+};
 
 /** The home page: separate screens, one per scroll, swipe or key press. */
 export function Story({ onScreen }: { onScreen: (index: number) => void }) {
@@ -170,71 +170,67 @@ function Welcome({ onNext }: { onNext: () => void }) {
   const deadline = getNextDeadline();
 
   return (
-    <div className="story-welcome">
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
-        <p className="text-[1rem] tracking-[-0.02em] text-ink sm:text-[1.125rem]">
+    <div className="story-welcome story-welcome-earth">
+      <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center px-4 text-center sm:px-8 lg:px-12">
+        <p className="text-[0.875rem] text-white/80 sm:text-[0.9375rem]">
+          National Conference · Banaras Hindu University
+        </p>
+
+        <h1 className="mt-2 font-serif text-[clamp(2.1rem,9.4vw,2.75rem)] leading-[1.05] font-light tracking-[-0.03em] text-white sm:mt-2.5 sm:text-[clamp(2.75rem,5vw,4.25rem)]">
           {CONFERENCE_META.shortTitle}
-        </p>
-        <h1
-          className="mt-3 font-serif text-[clamp(1.75rem,9.2vw,3.25rem)] leading-[1.04] tracking-[-0.04em] text-ink lg:text-[clamp(2.5rem,4.35vw,4.1rem)]"
-          style={{ fontWeight: 290, fontVariationSettings: '"opsz" 72' }}
-        >
-          Geospatial Intelligence
-          <br />
-          for resilient landscapes.
         </h1>
-        <p className="mt-4 max-w-[48ch] text-[clamp(0.8125rem,3.85vw,0.9375rem)] leading-[1.6] text-ink sm:text-[1rem]">
-          February 1–3, 2027 · Banaras Hindu University, Varanasi
-          <br />
-          Department of Geography, Institute of Science
+
+        <p className="mt-3 max-w-[36ch] text-[1rem] leading-[1.45] text-balance text-white/92 sm:max-w-none sm:text-[clamp(1rem,1.45vw,1.25rem)]">
+          {CONFERENCE_META.fullTitle}
         </p>
+
+        <p className="mt-2 text-[0.875rem] leading-[1.5] text-white/72 sm:text-[0.9375rem]">
+          {CONFERENCE_META.dates} · Varanasi
+          <span aria-hidden="true" className="hidden sm:inline">
+            {' · '}
+          </span>
+          <br className="sm:hidden" />
+          {CONFERENCE_META.organizer}
+        </p>
+
+        <div className="mt-5 sm:mt-6">
+          <Countdown dark compact />
+        </div>
+
+        <div className="mt-5 flex w-full max-w-[300px] justify-center sm:mt-6 sm:w-auto sm:max-w-none">
+          <a
+            href={CONFERENCE_META.registrationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="liquid-glass-azure group flex h-11 w-full items-center justify-center gap-2.5 rounded-full px-7 text-[0.9rem] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
+          >
+            <span>Register &amp; Submit Abstract</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-1"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </a>
+        </div>
+
+        {deadline && (
+          <p
+            className="mt-3 text-[0.8125rem] text-white/80 sm:text-[0.875rem]"
+            style={{ textShadow: '0 1px 14px rgba(3,4,6,0.9)' }}
+          >
+            {deadline.item.isAbstract
+              ? 'Abstract deadline extended to'
+              : `${deadline.item.label}:`}{' '}
+            {deadline.item.date}.{' '}
+            <span className="font-medium text-[#7cc3ff] max-sm:block">
+              {deadline.left}
+            </span>
+          </p>
+        )}
       </div>
 
-      <div className="mt-auto">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
-          <Countdown />
-          <div className="mt-5 flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-center">
-            <a
-              href={CONFERENCE_META.registrationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="liquid-glass-azure group flex h-12 w-full shrink-0 items-center justify-between gap-4 rounded-full px-6 text-[0.9375rem] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-[192px]"
-            >
-              Register
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </a>
-            {deadline && (
-              <p className="text-[0.9375rem] leading-[1.45] text-ink">
-                {deadline.item.isAbstract ? (
-                  <a
-                    href={CONFERENCE_META.abstractUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="abstract-link focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-azure"
-                  >
-                    <span className="editorial-link font-medium">
-                      Submit your abstract
-                    </span>
-                    <span className="block">
-                      by {deadline.item.date}, {deadline.left.toLowerCase()}
-                    </span>
-                  </a>
-                ) : (
-                  <>
-                    {deadline.item.label}
-                    <span className="block font-medium">
-                      {deadline.item.date}, {deadline.left.toLowerCase()}
-                    </span>
-                  </>
-                )}
-              </p>
-            )}
-          </div>
-        </div>
+      {/* Bottom edge: feathered partner marquee only, leaving Earth completely open */}
+      <div className="mt-auto w-full">
         <div className="story-marquee">
           <PartnerMarquee />
         </div>
@@ -242,7 +238,11 @@ function Welcome({ onNext }: { onNext: () => void }) {
 
       <button type="button" onClick={onNext} className="story-hint no-print">
         Scroll
-        <ArrowDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+        <ArrowDown
+          className="h-3.5 w-3.5"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
       </button>
     </div>
   );

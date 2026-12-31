@@ -1,33 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { navigateToPage, PAGES, pageIndex, type PageId } from './pages';
 
 /** Screens tall enough to show one full screen at a time. */
 const ROOMY =
   '(min-width: 1024px) and (min-height: 600px), (min-height: 660px)';
 
 /** How far a scroll must pull the screen, in pixels, before it turns. */
-const SCROLL_THRESHOLD = 90;
+const SCROLL_THRESHOLD = 52;
 /** The same for a finger, as a share of the screen height. */
-const SWIPE_THRESHOLD = 0.16;
+const SWIPE_THRESHOLD = 0.14;
 /** A quick flick, in pixels per millisecond, turns at any distance. */
-const FLICK_SPEED = 0.25;
+const FLICK_SPEED = 0.22;
 /** How long a turn takes. The faster the hand, the closer to the quickest. */
-const SLIDE_MS = 420;
-const QUICKEST_MS = 170;
+const SLIDE_MS = 340;
+const QUICKEST_MS = 150;
 /** Scrolling has stopped when nothing arrives for this long. */
-const REST_MS = 130;
-/** Trailing trackpad momentum after leaving Story for the next page. */
-const INERTIA_REST_MS = 180;
-const INERTIA_MIN_MS = 450;
-const INERTIA_MAX_MS = 1800;
+const REST_MS = 90;
+/** Trailing trackpad momentum after sliding between pages. */
+const INERTIA_REST_MS = 120;
+const INERTIA_MIN_MS = 380;
+const INERTIA_MAX_MS = 1200;
 
 let stopInertiaGuard: (() => void) | null = null;
 
 /**
  * Swallows trailing trackpad/wheel inertia after paging past the last screen
- * of Story so the newly opened page stays at its top.
+ * of Story or sliding between pages so the newly opened page stays at its top.
  */
-function absorbScrollInertia(direction: number, initialSize: number) {
+export function absorbScrollInertia(direction: number, initialSize: number) {
   stopInertiaGuard?.();
 
   const startedAt = performance.now();
@@ -63,7 +64,7 @@ function absorbScrollInertia(direction: number, initialSize: number) {
     const reversed = dir !== 0 && dir !== direction;
     const paused = gap > INERTIA_REST_MS;
     const freshPush =
-      elapsed > INERTIA_MIN_MS && size > Math.max(lastSize * 1.8 + 8, 20);
+      elapsed > INERTIA_MIN_MS && size > Math.max(lastSize * 1.45 + 6, 18);
 
     if (reversed || paused || freshPush || elapsed > INERTIA_MAX_MS) {
       stop();
@@ -71,6 +72,8 @@ function absorbScrollInertia(direction: number, initialSize: number) {
     }
 
     e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
     lastAt = now;
     lastSize = size;
     resetRestTimer();
@@ -170,27 +173,27 @@ export function usePager(
     let restTimer = 0;
 
     const onWheel = (e: WheelEvent) => {
-      if (busy() || e.ctrlKey || e.deltaY === 0) return;
+      if (e.defaultPrevented || busy() || e.ctrlKey || e.deltaY === 0) return;
       e.preventDefault();
       const now = performance.now();
       const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
       const size = Math.abs(delta);
       const gap = now - last;
       const sinceTurn = now - turnedAt;
-      const earlier = recent.filter((r) => now - r.at >= 150).at(-1);
-      const stronger = size > lastSize * 1.5 + 6;
-      const steady = !!earlier && size > 10 && size >= earlier.size * 0.9;
+      const earlier = recent.filter((r) => now - r.at >= 120).at(-1);
+      const stronger = size > lastSize * 1.35 + 4;
+      const steady = !!earlier && size > 9 && size >= earlier.size * 0.85;
       last = now;
       lastSize = size;
-      recent = [...recent.filter((r) => now - r.at < 300), { at: now, size }];
+      recent = [...recent.filter((r) => now - r.at < 260), { at: now, size }];
 
       // After a turn a trackpad keeps coasting, always more weakly. Ignore that,
       // but answer at once when the hand scrolls again or never stopped.
       if (coasting) {
         const handIsBack =
           gap > REST_MS ||
-          (sinceTurn > slide / 2 && stronger) ||
-          (sinceTurn > slide && steady);
+          (sinceTurn > slide * 0.45 && stronger) ||
+          (sinceTurn > Math.min(slide, 300) && steady);
         if (!handIsBack) return;
         coasting = false;
         pull = 0;
@@ -286,4 +289,200 @@ export function usePager(
   }, [paged, count, goTo]);
 
   return { index, paged, goTo, frameRef };
+}
+
+/** How far to pull past a page edge before sliding to the next/previous page. */
+const PAGE_PULL_THRESHOLD = 48;
+
+/**
+ * Turns sub-pages into responsive slide-like screens on roomy desktop viewports.
+ * - Single-screen pages slide immediately on scroll up/down or edge keys.
+ * - Taller pages scroll natively first, then slide smoothly on the next push
+ *   past the top or bottom edge without ever trapping trackpad momentum.
+ */
+export function usePageSlide(page: PageId) {
+  const slideRef = useRef<HTMLElement | null>(null);
+  const [roomy, setRoomy] = useState(() => window.matchMedia(ROOMY).matches);
+
+  useEffect(() => {
+    const query = window.matchMedia(ROOMY);
+    const onChange = () => setRoomy(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (page === 'home' || !roomy) return;
+
+    const idx = pageIndex(page);
+    const prevPage = idx > 0 ? PAGES[idx - 1].id : null;
+    const nextPage = idx < PAGES.length - 1 ? PAGES[idx + 1].id : null;
+
+    let pull = 0;
+    let last = 0;
+    let lastSize = 0;
+    let coastingDir = 0;
+    let arrivedAt = 0;
+    let restTimer = 0;
+
+    const lift = (amount: number) => {
+      const el = slideRef.current;
+      if (!el) return;
+      el.dataset.lifting = '';
+      el.style.setProperty('--page-lift', `${amount * 0.36}px`);
+    };
+
+    const release = () => {
+      const el = slideRef.current;
+      if (!el) return;
+      delete el.dataset.lifting;
+      el.style.removeProperty('--page-lift');
+    };
+
+    const go = (dir: number, size: number) => {
+      pull = 0;
+      coastingDir = 0;
+      release();
+      if (size > 0) absorbScrollInertia(dir, size);
+      if (dir > 0 && nextPage) {
+        navigateToPage(nextPage);
+      } else if (dir < 0 && prevPage) {
+        navigateToPage(prevPage, { homeLast: prevPage === 'home' });
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.ctrlKey ||
+        e.deltaY === 0 ||
+        document.querySelector('dialog[open]') !== null
+      ) {
+        return;
+      }
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const target = e.target as Element | null;
+      if (target?.closest('iframe, [data-native-scroll]')) return;
+
+      const now = performance.now();
+      const gap = now - last;
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      const size = Math.abs(delta);
+      const dir = Math.sign(delta);
+      const prevSize = lastSize;
+      last = now;
+      lastSize = size;
+
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const fitsOneScreen = maxScroll <= 6;
+      const atTop = window.scrollY <= 2;
+      const atBottom = window.scrollY >= maxScroll - 4;
+      const wantsNext = dir > 0 && (fitsOneScreen || atBottom);
+      const wantsPrev = dir < 0 && (fitsOneScreen || atTop);
+
+      if (gap > REST_MS) {
+        pull = 0;
+        coastingDir = 0;
+      }
+
+      if (!wantsNext && !wantsPrev) {
+        // Scrolling inside a tall page: mark arrival direction so we only pause
+        // briefly at the edge rather than swallowing a new deliberate push.
+        if (!fitsOneScreen) {
+          coastingDir = dir;
+          arrivedAt = now;
+          pull = 0;
+          release();
+        }
+        return;
+      }
+
+      if ((wantsNext && !nextPage) || (wantsPrev && !prevPage)) {
+        return;
+      }
+
+      window.clearTimeout(restTimer);
+      restTimer = window.setTimeout(() => {
+        pull = 0;
+        coastingDir = 0;
+        release();
+      }, REST_MS);
+
+      if (!fitsOneScreen && coastingDir === dir) {
+        const sinceEdge = now - arrivedAt;
+        const stronger = sinceEdge > 180 && size > prevSize * 1.35 + 4;
+        const steady = sinceEdge > 320 && size >= 12;
+        if (!stronger && !steady) {
+          return;
+        }
+        coastingDir = 0;
+        pull = 0;
+      }
+
+      e.preventDefault();
+      if (Math.sign(pull) !== dir) pull = 0;
+      pull += delta;
+
+      if (Math.abs(pull) >= PAGE_PULL_THRESHOLD) {
+        go(dir, size);
+        return;
+      }
+
+      lift(pull);
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        document.querySelector('dialog[open]') !== null
+      ) {
+        return;
+      }
+      const target = e.target as Element | null;
+      if (
+        target?.closest('input, textarea, select, a, button, [role="tab"], [role="tablist"]')
+      ) {
+        return;
+      }
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const fitsOneScreen = maxScroll <= 6;
+      const atTop = window.scrollY <= 2;
+      const atBottom = window.scrollY >= maxScroll - 4;
+
+      if (
+        (e.key === 'ArrowDown' || e.key === 'PageDown') &&
+        nextPage &&
+        (fitsOneScreen || atBottom)
+      ) {
+        e.preventDefault();
+        go(1, 0);
+      } else if (
+        (e.key === 'ArrowUp' || e.key === 'PageUp') &&
+        prevPage &&
+        (fitsOneScreen || atTop)
+      ) {
+        e.preventDefault();
+        go(-1, 0);
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(restTimer);
+      release();
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [page, roomy]);
+
+  return slideRef;
 }

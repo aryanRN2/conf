@@ -768,15 +768,31 @@ html:has(.story[data-paged='true']) {
   display: inline-block;
 }
 
-/* Other pages slide in the same way when opened */
+/* Other pages slide smoothly up or down to match scroll/navigation direction */
 @keyframes page-in {
   from {
-    transform: translateY(100vh);
+    transform: translate3d(0, 100vh, 0);
+  }
+}
+
+@keyframes page-in-prev {
+  from {
+    transform: translate3d(0, -100vh, 0);
   }
 }
 
 .page {
-  animation: page-in 420ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  animation: page-in 340ms cubic-bezier(0.22, 0.85, 0.28, 1);
+  transform: translate3d(0, calc(-1 * var(--page-lift, 0px)), 0);
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.page[data-dir='prev'] {
+  animation-name: page-in-prev;
+}
+
+.page[data-lifting] {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -832,14 +848,24 @@ html:has(.story[data-paged='true']) {
   padding-right: 2.75rem;
 }
 
-/* Sub-pages fill the viewport cleanly and match the footer behind the root canvas */
+/* Sub-pages fill the viewport seamlessly to the bottom edge */
 html:has(.page),
 body:has(.page) {
-  background-color: #eaecef;
+  background-color: #f2f3f5;
 }
 
 .page > section:only-child {
   flex: 1;
+}
+
+.page > :last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 1023px) {
+  .page > :last-child {
+    padding-bottom: calc(60px + 2.5rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* Pages other than home start below the fixed bar */
@@ -1107,5 +1133,202 @@ body:has(.page) {
 @media (max-width: 1023px) {
   html {
     scroll-padding-top: 1rem;
+  }
+}
+
+/* ---------- Space (first landing screen only) ----------
+   Photorealistic Earth observation satellite background on the opening Welcome
+   screen only. All other scenes (including Important dates) and all sub-pages
+   keep the deployed light studio/gallery theme. Printing keeps light mode. */
+@media screen {
+  .story-scene:has(.story-welcome),
+  body:has(
+      .story[data-paged='true'] .story-scene[data-active='true'] .story-welcome
+    )
+    :is(.site-header, .story-dots),
+  body:has(.story[data-paged='false'])
+    .site-header:not([data-scrolled='true']) {
+    --color-ink: #f4f7fb;
+    --color-ink-secondary: #c9d3e0;
+    --color-ink-muted: #a3b1c4;
+    --color-rule: rgb(255 255 255 / 0.12);
+    --color-rule-strong: rgb(255 255 255 / 0.24);
+    --color-azure: #58b4ff;
+    --color-gold: #e3bd78;
+
+    color: var(--color-ink);
+  }
+
+  .story-scene:has(.story-welcome),
+  .story[data-paged='true'] .story-scene:has(.story-welcome) {
+    background:
+      linear-gradient(
+        180deg,
+        #030406 0%,
+        #030406 38%,
+        rgb(3 4 6 / 0.88) 46%,
+        rgb(3 4 6 / 0.16) 56%,
+        transparent 66%,
+        transparent 78%,
+        rgb(3 4 6 / 0.88) 100%
+      ),
+      #030406 url('./assets/hero-orbit.webp') center calc(100% + 4.5rem) / cover
+        no-repeat;
+  }
+
+  /* Logos drawn for white paper, only inside the dark Welcome hero */
+  body:has(.story-scene[data-active='true'] .story-welcome)
+    .site-header
+    img[alt='Banaras Hindu University'],
+  body:has(.story[data-paged='false'])
+    .site-header:not([data-scrolled='true'])
+    img[alt='Banaras Hindu University'],
+  .story-marquee img[alt='Banaras Hindu University'] {
+    filter: brightness(1.25);
+  }
+
+  .story-marquee img[alt='IUCN'] {
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    background: #ffffff;
+  }
+
+  .story-marquee span[class*='text-[#A8621E]'] {
+    color: #f0b471;
+  }
+
+  .story-marquee span[class*='text-[#C86B1D]'] {
+    color: #f2a357;
+  }
+
+  .story-welcome.story-welcome-earth {
+    padding-top: clamp(5.25rem, 11svh, 8.25rem);
+  }
+
+  .story[data-paged='true'] .story-welcome .story-hint {
+    right: 3rem;
+    bottom: 7.35rem;
+    left: auto;
+    width: auto;
+    height: 2.35rem;
+    padding-inline: 0.95rem;
+    translate: 0 0;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: rgb(5 8 14 / 0.52);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+  }
+
+  .story[data-paged='true'] .story-welcome .story-hint:hover {
+    border-color: rgb(255 255 255 / 0.34);
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  body:has(.story-scene[data-active='true'] .story-welcome) .story-dots {
+    background: rgb(9 15 27 / 0.55) !important;
+  }
+
+  body:has(.story-scene[data-active='true'] .story-welcome)
+    .site-header::before {
+    background: linear-gradient(
+      rgb(3 4 6 / 0.86),
+      rgb(3 4 6 / 0.55) 62%,
+      transparent
+    );
+  }
+
+  .story-marquee [aria-hidden='true'].absolute {
+    background: linear-gradient(
+      transparent,
+      rgb(3 4 6 / 0.55) 48%,
+      rgb(3 4 6 / 0.88)
+    ) !important;
+  }
+}
+
+@media screen and (min-width: 1024px) and (max-height: 780px) {
+  .story-welcome.story-welcome-earth {
+    padding-top: 4.9rem;
+  }
+
+  .story-scene:has(.story-welcome),
+  .story[data-paged='true'] .story-scene:has(.story-welcome) {
+    background:
+      linear-gradient(
+        180deg,
+        #030406 0%,
+        #030406 50%,
+        rgb(3 4 6 / 0.82) 58%,
+        rgb(3 4 6 / 0.12) 68%,
+        transparent 78%,
+        rgb(3 4 6 / 0.88) 100%
+      ),
+      #030406 url('./assets/hero-orbit.webp') center calc(100% + 7.5rem) / cover
+        no-repeat;
+  }
+}
+
+@media screen and (min-width: 1024px) and (min-height: 980px) {
+  .story-welcome.story-welcome-earth {
+    padding-top: clamp(7rem, 13svh, 10rem);
+  }
+}
+
+@media screen and (max-width: 1023px) {
+  .story-frame:has(.story-scene[data-active='true'] .story-welcome)::after {
+    display: none;
+  }
+
+  body:has(.story-scene[data-active='true'] .story-welcome) .story-dots {
+    background: none !important;
+  }
+
+  /* Phones and tablets: deep obsidian void above, glowing Earth rising cleanly from bottom */
+  .story-scene:has(.story-welcome),
+  .story[data-paged='true'] .story-scene:has(.story-welcome) {
+    background:
+      linear-gradient(
+        180deg,
+        #030406 0%,
+        #030406 46%,
+        rgb(3 4 6 / 0.22) 64%,
+        transparent 72%,
+        rgb(3 4 6 / 0.88) 100%
+      ),
+      #030406 url('./assets/hero-orbit.webp') center bottom / 165% auto no-repeat;
+  }
+
+  .story-welcome.story-welcome-earth {
+    padding-top: calc(env(safe-area-inset-top) + 5.75rem);
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}
+
+@media screen and (max-width: 1023px) and (max-height: 659px) {
+  .story-welcome.story-welcome-earth {
+    padding-top: calc(env(safe-area-inset-top) + 4.25rem);
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+
+  .story-scene:has(.story-welcome),
+  .story[data-paged='true'] .story-scene:has(.story-welcome) {
+    background:
+      linear-gradient(
+        180deg,
+        #030406 0%,
+        #030406 54%,
+        rgb(3 4 6 / 0.18) 72%,
+        rgb(3 4 6 / 0.88) 100%
+      ),
+      #030406 url('./assets/hero-orbit.webp') center bottom / 150% auto no-repeat;
+  }
+}
+
+/* Small phones: leave room under the text for the Earth */
+@media screen and (max-width: 639px) {
+  .story[data-paged='false'] .story-welcome.story-welcome-earth {
+    padding-bottom: 13rem;
   }
 }

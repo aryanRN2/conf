@@ -1,22 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CallForPapersSection } from './components/CallForPapersSection';
 import { CommitteesSection } from './components/CommitteesSection';
-import { Footer } from './components/Footer';
 import { ImportantDates } from './components/ImportantDates';
 import { Navbar } from './components/Navbar';
+import { PageDots } from './components/PageDots';
 import { RegistrationSection } from './components/RegistrationSection';
 import { Story } from './components/Story';
 import { ThemesExplorer } from './components/ThemesExplorer';
 import { VenueSection } from './components/VenueSection';
-import { PAGES, usePage } from './pages';
+import { getPageDirection, PAGES, usePage } from './pages';
+import { usePageSlide } from './usePager';
 
 const SITE_TITLE = document.title;
 
 export default function App() {
   const page = usePage();
   const mainRef = useRef<HTMLElement>(null);
+  const slideRef = usePageSlide(page);
   const firstPage = useRef(true);
   const [screen, setScreen] = useState(0);
+  const direction = getPageDirection();
 
   // A new page starts at its top.
   useLayoutEffect(() => {
@@ -58,9 +61,13 @@ export default function App() {
       >
         <main
           id="main-content"
-          ref={mainRef}
+          ref={(el) => {
+            mainRef.current = el;
+            slideRef.current = el;
+          }}
           tabIndex={-1}
           key={page}
+          data-dir={page === 'home' ? undefined : direction}
           className={
             page === 'home'
               ? 'flex-1 outline-none'
@@ -79,9 +86,9 @@ export default function App() {
           {page === 'committees' && <CommitteesSection />}
           {page === 'venue' && <VenueSection />}
         </main>
-
-        {page !== 'home' && <Footer />}
       </div>
+
+      {page !== 'home' && <PageDots page={page} />}
     </div>
   );
 }
