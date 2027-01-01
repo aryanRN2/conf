@@ -1118,7 +1118,8 @@ body:has(.page) {
 }
 
 @media print {
-  .story-image {
+  .story-image,
+  .story-welcome-bgs {
     display: none;
   }
 
@@ -1168,6 +1169,25 @@ body:has(.page) {
 
   .story-scene:has(.story-welcome),
   .story[data-paged='true'] .story-scene:has(.story-welcome) {
+    background: #030406;
+  }
+
+  /* Crossfading background layers inside the opening Welcome screen only */
+  .story-welcome-bgs {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .story-bg-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .story-bg-orbit {
     background:
       linear-gradient(
         180deg,
@@ -1181,6 +1201,108 @@ body:has(.page) {
       ),
       #030406 url('./assets/hero-orbit.webp') center calc(100% + 4.5rem) / cover
         no-repeat;
+  }
+
+  @keyframes hero-bg-satellite {
+    0%,
+    25% {
+      opacity: 0;
+    }
+    33%,
+    67% {
+      opacity: 1;
+    }
+    75%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes hero-bg-array {
+    0%,
+    58% {
+      opacity: 0;
+    }
+    66%,
+    91% {
+      opacity: 1;
+    }
+    99%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .story-bg-satellite {
+    background: #030406;
+    animation: hero-bg-satellite 21s ease-in-out infinite;
+    will-change: opacity;
+  }
+
+  .story-bg-array {
+    background: #030406;
+    animation: hero-bg-array 21s ease-in-out infinite;
+    will-change: opacity;
+  }
+
+  .story-bg-array::before {
+    content: '';
+    position: absolute;
+    inset: 2% 0 -4%;
+    background: #030406 url('./assets/hero-array.webp') center 0% / cover
+      no-repeat;
+  }
+
+  .story-bg-array::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgb(3 4 6 / 0.5) 0%,
+        rgb(3 4 6 / 0.14) 26%,
+        transparent 46%,
+        transparent 78%,
+        rgb(3 4 6 / 0.72) 100%
+      );
+  }
+
+  .story-bg-satellite::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #030406 url('./assets/hero-satellite.webp') center 44% / cover
+      no-repeat;
+  }
+
+  .story-bg-satellite::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse 58% 46% at 50% 34%,
+        rgb(3 4 6 / 0.62) 0%,
+        rgb(3 4 6 / 0.28) 58%,
+        transparent 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(3 4 6 / 0.56) 0%,
+        rgb(3 4 6 / 0.14) 24%,
+        transparent 48%,
+        transparent 74%,
+        rgb(3 4 6 / 0.72) 100%
+      );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-bg-satellite,
+    .story-bg-array {
+      animation: none;
+      opacity: 0;
+    }
   }
 
   /* Header emblem drawn for white paper, only inside the dark Welcome hero */
@@ -1197,7 +1319,19 @@ body:has(.page) {
     padding-top: clamp(5.25rem, 11svh, 8.25rem);
   }
 
+  .story-welcome.story-welcome-earth .story-welcome-kicker,
+  .story-welcome.story-welcome-earth .story-welcome-title,
+  .story-welcome.story-welcome-earth .story-welcome-full,
+  .story-welcome.story-welcome-earth .story-welcome-meta,
+  .story-welcome.story-welcome-earth .story-welcome-cd,
+  .story-welcome.story-welcome-earth .story-welcome-deadline {
+    text-shadow:
+      0 1px 4px rgb(3 4 6 / 0.92),
+      0 2px 22px rgb(3 4 6 / 0.92);
+  }
+
   .story[data-paged='true'] .story-welcome .story-hint {
+    z-index: 2;
     right: 3rem;
     bottom: 7.35rem;
     left: auto;
@@ -1244,8 +1378,7 @@ body:has(.page) {
     padding-top: 4.9rem;
   }
 
-  .story-scene:has(.story-welcome),
-  .story[data-paged='true'] .story-scene:has(.story-welcome) {
+  .story-bg-orbit {
     background:
       linear-gradient(
         180deg,
@@ -1258,6 +1391,34 @@ body:has(.page) {
       ),
       #030406 url('./assets/hero-orbit.webp') center calc(100% + 7.5rem) / cover
         no-repeat;
+  }
+
+  .story-bg-satellite::before {
+    inset: 0;
+    background-position: center 42%;
+  }
+
+  .story-bg-satellite::after {
+    background:
+      radial-gradient(
+        ellipse 60% 48% at 50% 34%,
+        rgb(3 4 6 / 0.64) 0%,
+        rgb(3 4 6 / 0.28) 60%,
+        transparent 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(3 4 6 / 0.56) 0%,
+        rgb(3 4 6 / 0.14) 22%,
+        transparent 46%,
+        transparent 72%,
+        rgb(3 4 6 / 0.72) 100%
+      );
+  }
+
+  .story-bg-array::before {
+    inset: 4% 0 -6%;
+    background-position: center 0%;
   }
 }
 
@@ -1293,9 +1454,8 @@ body:has(.page) {
     }
   }
 
-  /* Phones and tablets: deep obsidian void above, glowing Earth rising cleanly from bottom */
-  .story-scene:has(.story-welcome),
-  .story[data-paged='true'] .story-scene:has(.story-welcome) {
+  /* Phones and tablets: deep obsidian void above, glowing Earth / spacecraft rising cleanly from bottom */
+  .story-bg-orbit {
     background:
       linear-gradient(
         180deg,
@@ -1308,9 +1468,58 @@ body:has(.page) {
       #030406 url('./assets/hero-orbit.webp') center bottom / 165% auto no-repeat;
   }
 
+  .story-bg-satellite::before {
+    inset: 0;
+    background: #030406 url('./assets/hero-satellite.webp') center 52% / cover
+      no-repeat;
+  }
+
+  .story-bg-satellite::after {
+    background:
+      radial-gradient(
+        ellipse 86% 52% at 50% 42%,
+        rgb(3 4 6 / 0.72) 0%,
+        rgb(3 4 6 / 0.38) 58%,
+        transparent 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(3 4 6 / 0.68) 0%,
+        rgb(3 4 6 / 0.34) 32%,
+        transparent 56%,
+        transparent 76%,
+        rgb(3 4 6 / 0.82) 100%
+      );
+  }
+
+  .story-bg-array::before {
+    inset: 0;
+    background: #030406 url('./assets/hero-array.webp') center 74% / 145% auto
+      no-repeat;
+  }
+
+  .story-bg-array::after {
+    background: linear-gradient(
+      180deg,
+      rgb(3 4 6 / 0.62) 0%,
+      rgb(3 4 6 / 0.18) 38%,
+      transparent 56%,
+      transparent 78%,
+      rgb(3 4 6 / 0.78) 100%
+    );
+  }
+
   .story-welcome.story-welcome-earth {
     padding-top: calc(env(safe-area-inset-top) + 5.75rem);
     padding-bottom: calc(61px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Portrait phones ~660–740px tall (e.g. 375×667): fit solar array cleanly between deadline and dots */
+@media screen and (max-width: 639px) and (min-height: 660px) and (max-height: 740px) {
+  .story-bg-array::before {
+    background: #030406 url('./assets/hero-array.webp') center calc(100% - 24px) /
+      100% auto no-repeat;
   }
 }
 
@@ -1320,8 +1529,7 @@ body:has(.page) {
     padding-bottom: calc(61px + env(safe-area-inset-bottom));
   }
 
-  .story-scene:has(.story-welcome),
-  .story[data-paged='true'] .story-scene:has(.story-welcome) {
+  .story-bg-orbit {
     background:
       linear-gradient(
         180deg,
@@ -1331,6 +1539,58 @@ body:has(.page) {
         rgb(3 4 6 / 0.88) 100%
       ),
       #030406 url('./assets/hero-orbit.webp') center bottom / 150% auto no-repeat;
+  }
+
+  .story-bg-satellite::before {
+    inset: 0;
+    background-position: center 48%;
+  }
+
+  .story-bg-satellite::after {
+    background:
+      radial-gradient(
+        ellipse 82% 52% at 50% 36%,
+        rgb(3 4 6 / 0.72) 0%,
+        rgb(3 4 6 / 0.34) 60%,
+        transparent 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(3 4 6 / 0.68) 0%,
+        rgb(3 4 6 / 0.28) 38%,
+        transparent 62%,
+        rgb(3 4 6 / 0.78) 100%
+      );
+  }
+
+  .story-bg-array::before {
+    background: #030406 url('./assets/hero-array.webp') center calc(100% - 56px) /
+      100% auto no-repeat;
+  }
+}
+
+/* Phone landscape: soften the bright solar array directly behind the countdown and headline */
+@media screen and (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  .story-bg-array::before {
+    inset: 0;
+    background: #030406 url('./assets/hero-array.webp') center 56% / cover
+      no-repeat;
+  }
+
+  .story-bg-array::after {
+    background:
+      radial-gradient(
+        ellipse 76% 62% at 50% 42%,
+        rgb(3 4 6 / 0.78) 0%,
+        rgb(3 4 6 / 0.44) 62%,
+        transparent 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(3 4 6 / 0.62) 0%,
+        rgb(3 4 6 / 0.25) 45%,
+        rgb(3 4 6 / 0.72) 100%
+      );
   }
 }
 

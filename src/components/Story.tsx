@@ -171,7 +171,14 @@ function Welcome({ onNext }: { onNext: () => void }) {
 
   return (
     <div className="story-welcome story-welcome-earth">
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center px-4 text-center sm:px-8 lg:px-12">
+      {/* Crossfading orbital backgrounds (Earth ↔ Spacecraft ↔ Solar Array) */}
+      <div aria-hidden="true" className="story-welcome-bgs">
+        <div className="story-bg-layer story-bg-orbit" />
+        <div className="story-bg-layer story-bg-satellite" />
+        <div className="story-bg-layer story-bg-array" />
+      </div>
+
+      <div className="relative z-10 mx-auto flex w-full max-w-[1100px] flex-col items-center px-4 text-center sm:px-8 lg:px-12">
         <p className="story-welcome-kicker text-[0.875rem] text-white/80 sm:text-[0.9375rem]">
           National Conference · Banaras Hindu University
         </p>
@@ -230,7 +237,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
       </div>
 
       {/* Bottom edge: feathered partner marquee only, leaving Earth completely open */}
-      <div className="mt-auto w-full">
+      <div className="relative z-10 mt-auto w-full">
         <div className="story-marquee">
           <PartnerMarquee dark />
         </div>
