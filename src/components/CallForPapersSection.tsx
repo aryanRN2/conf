@@ -6,9 +6,9 @@ const STEPS = [
   {
     step: '01',
     title: 'Submit Abstract',
-    date: '31 Dec 2026',
-    note: 'Extended from 21 Dec',
-    deadline: '2026-12-31',
+    date: '05 Jan 2027',
+    note: 'Extended from 31 Dec',
+    deadline: '2027-01-05',
   },
   {
     step: '02',
@@ -89,7 +89,9 @@ export function CallForPapersSection() {
             {/* 3-step submission timeline header */}
             <ol className="grid divide-y divide-ink/[0.08] border-b border-ink/[0.08] bg-[#fafbfc] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {STEPS.map((item) => {
-                const isNext = next?.item.deadline === item.deadline;
+                const isNext = next?.item.isAbstract
+                  ? item.step === '01'
+                  : next?.item.deadline === item.deadline;
                 return (
                   <li
                     key={item.step}
@@ -116,7 +118,7 @@ export function CallForPapersSection() {
                       {item.date}
                     </p>
                     <p className="mt-1 text-[0.8125rem] text-ink-muted">
-                      {isNext ? (
+                      {isNext && next ? (
                         <span className="font-medium text-[#0071e3]">
                           {next.left}
                         </span>

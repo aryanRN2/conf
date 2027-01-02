@@ -86,11 +86,11 @@ export const IMPORTANT_DATES: readonly ImportantDate[] = [
     label: 'Abstract Submission Opens',
   },
   {
-    date: '31 Dec 2026',
-    deadline: '2026-12-31',
+    date: '05 Jan 2027',
+    deadline: '2027-01-05',
     isAbstract: true,
     label: 'Extended Abstract Deadline',
-    note: 'Extended from 21 Dec',
+    note: 'Extended from 31 Dec',
     highlight: true,
   },
   {
@@ -221,8 +221,8 @@ export const CALL_FOR_PAPERS: {
       specs: [
         {
           label: 'Deadline',
-          value: '31 December 2026',
-          note: 'Extended from 21 December 2026',
+          value: '5 January 2027',
+          note: 'Extended from 31 December 2026',
         },
         { label: 'Length', value: 'Maximum 300 words' },
         { label: 'Keywords', value: '4–6 suitable keywords' },
